@@ -40,3 +40,22 @@ def test_control_plane_crud_and_publish(tmp_path: Path) -> None:
     deleted = client.delete("/api/workspaces/ilis-test")
     assert deleted.status_code == 200
     assert deleted.json()["deleted"] is True
+
+
+def test_composition_draft_and_publish(tmp_path):
+    app, *_ = create_app(data_dir=tmp_path)
+    client = TestClient(app)
+    url = '/api/workspaces/default-assistant'
+    draft = client.get(url).json()['workspace']['draft']
+    parent = draft['agents'][0]
+    child = dict(parent, id='worker', name='worker', outputKey='child_result')
+    draft['agents'].append(child)
+    parent.update(agentToolIds=['worker'], outputKey='parent_result')
+    assert client.put(url+'/draft', json=draft).status_code == 200
+    assert client.post(url+'/publish').json()['workspace']['published']['agents'][0]['agentToolIds'] == ['worker']
+    child['subAgentIds'] = [parent['id']]
+    rejected = client.put(url+'/draft', json=draft)
+    assert rejected.status_code == 400 and 'cycle' in rejected.text
+    child['subAgentIds'] = ['missing']
+    rejected = client.put(url+'/draft', json=draft)
+    assert rejected.status_code == 400 and 'missing' in rejected.text

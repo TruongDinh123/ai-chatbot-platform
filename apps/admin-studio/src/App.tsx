@@ -141,7 +141,7 @@ export function App() {
       if (!res.ok) {
         const details = Array.isArray(data.issues)
           ? data.issues.map((i: { path: string; message: string }) => `${i.path}: ${i.message}`).join(' | ')
-          : data.message;
+          : Array.isArray(data.detail) ? data.detail.map((i: {msg: string}) => i.msg).join(' | ') : data.detail || data.message;
         throw new Error(details || 'Lưu draft thất bại.');
       }
       const updated = data.workspace as WorkspaceRecord;
@@ -827,6 +827,23 @@ export function App() {
                           />
                         </div>
 
+                        <div className="field">
+                          {(['subAgentIds', 'agentToolIds'] as const).map((field) => (
+                            <label key={field}>
+                              {field === 'subAgentIds' ? 'Sub-agents' : 'Agent tools'}: {ag.name}
+                              <select multiple value={ag[field] ?? []} onChange={(e) => updateAgent(idx, {
+                                [field]: Array.from(e.currentTarget.selectedOptions, option => option.value),
+                              })}>
+                                {draft.agents.filter(child => child.id !== ag.id).map(child => (
+                                  <option key={child.id} value={child.id}>{child.name}</option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                          <label>Output key: {ag.name}
+                            <input value={ag.outputKey ?? ''} onChange={e => updateAgent(idx, {outputKey: e.target.value || null})} />
+                          </label>
+                        </div>
                         <div className="field">
                           <label>Tools (Chọn từ Allowlisted ToolRegistry)</label>
                           <div className="check-grid">

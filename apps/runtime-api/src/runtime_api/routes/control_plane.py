@@ -53,7 +53,7 @@ def create_control_plane_router(
             created = await store.create(data)
             return {"workspace": created.model_dump(by_alias=True)}
         except ValidationError as exc:
-            raise HTTPException(status_code=400, detail=exc.errors()) from exc
+            raise HTTPException(status_code=400, detail=exc.errors(include_context=False, include_input=False)) from exc
         except ValueError as exc:
             msg = str(exc)
             status = 409 if "đã tồn tại" in msg else 400
@@ -71,7 +71,7 @@ def create_control_plane_router(
         try:
             draft = WorkspaceConfig.model_validate(payload)
         except ValidationError as exc:
-            raise HTTPException(status_code=400, detail=exc.errors()) from exc
+            raise HTTPException(status_code=400, detail=exc.errors(include_context=False, include_input=False)) from exc
 
         allow_local_dev = os.getenv("APP_ENV", "development") != "production"
         for mcp in draft.mcp_servers:
