@@ -17,6 +17,7 @@ class ChatRequestBody(BaseModel):
 
     session_id: str = Field(default="playground-session", min_length=1)
     message: str = Field(min_length=1)
+    include_trace: bool = False
     use_draft: bool = False
 
 
@@ -48,6 +49,8 @@ def create_chat_router(runtime_manager: WorkspaceRuntimeManager) -> APIRouter:
                 async def missing_key_sse():
                     yield f"data: {json.dumps({'type': 'error', 'message': msg}, ensure_ascii=False)}\n\n"
 
+                    yield 'data: {"type": "done"}\n\n'
+
                 return StreamingResponse(missing_key_sse(), media_type="text/event-stream")
             raise HTTPException(status_code=503, detail=msg)
 
@@ -62,13 +65,16 @@ def create_chat_router(runtime_manager: WorkspaceRuntimeManager) -> APIRouter:
                         roles=roles,
                         use_draft=body.use_draft,
                     ):
+                        if not body.include_trace and ev["type"] not in {"meta", "chunk", "guardrail", "error", "done"}:
+                            continue
                         yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
                 except SecretNotFoundError as exc:
                     error = {"type": "error", "code": "secret_not_found", "message": str(exc)}
                     yield f"data: {json.dumps(error, ensure_ascii=False)}\n\n"
                     yield 'data: {"type": "done"}\n\n'
-                except ValueError as exc:
-                    yield f"data: {json.dumps({'type': 'error', 'message': str(exc)}, ensure_ascii=False)}\n\n"
+                except ValueError:
+                    yield 'data: {"type": "error", "message": "Invalid workspace request."}\n\n'
+                    yield 'data: {"type": "done"}\n\n'
 
             return StreamingResponse(
                 event_stream(),
