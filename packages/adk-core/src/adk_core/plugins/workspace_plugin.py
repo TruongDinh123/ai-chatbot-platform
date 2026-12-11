@@ -28,6 +28,7 @@ class AgentToolPolicy:
     tools: frozenset[str]
     roles: frozenset[str]
     skills: tuple[SkillToolset, ...]
+    transfer_targets: frozenset[str] = frozenset()
 
     @classmethod
     def from_agent(cls, agent: LlmAgent, roles: list[str]) -> AgentToolPolicy:
@@ -36,7 +37,7 @@ class AgentToolPolicy:
             names.add("transfer_to_agent")
         return cls(frozenset(names), frozenset(roles), tuple(
             tool for tool in agent.tools if isinstance(tool, SkillToolset)
-        ))
+        ), frozenset(child.name for child in agent.sub_agents))
 
     async def permits_tool(self, name: str, context: ToolContext) -> bool:
         if name in self.tools:
@@ -141,6 +142,8 @@ class WorkspaceCorePlugin(BasePlugin):
                 reason = "unknown_agent"
             elif policy.roles and policy.roles.isdisjoint(roles):
                 reason = "role_not_allowed"
+            elif tool.name == "transfer_to_agent" and tool_args.get("agent_name") not in policy.transfer_targets:
+                reason = "transfer_target_not_allowed"
             elif not await policy.permits_tool(tool.name, tool_context):
                 reason = "tool_not_allowed"
         except Exception:

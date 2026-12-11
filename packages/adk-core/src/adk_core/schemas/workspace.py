@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from graphlib import CycleError, TopologicalSorter
 from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 from pydantic.alias_generators import to_camel
@@ -81,6 +82,9 @@ class AgentDef(CamelModel):
     instruction: str = Field(min_length=1)
     tool_ids: list[str] = Field(default_factory=list)
     mcp_server_ids: list[str] = Field(default_factory=list)
+    sub_agent_ids: list[str] = Field(default_factory=list)
+    agent_tool_ids: list[str] = Field(default_factory=list)
+    output_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]+$")
     allowed_roles: list[Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)]] = Field(default_factory=list)
     skill_ids: list[str] = Field(default_factory=list)
     memory_mode: Literal["none", "preload", "load"] = "preload"
@@ -123,6 +127,23 @@ class WorkspaceConfig(CamelModel):
                 server = servers.get(connector)
                 if server is None or not server.enabled:
                     raise ValueError(f"Agent {agent.id}: MCP server {connector} is missing or disabled")
+        return self
+
+    @model_validator(mode="after")
+    def validate_composition(self) -> WorkspaceConfig:
+        ids = {agent.id for agent in self.agents}
+        graph = TopologicalSorter()
+        for agent in self.agents:
+            children = agent.sub_agent_ids + agent.agent_tool_ids
+            for child in children:
+                if child not in ids:
+                    raise ValueError(f'Agent "{agent.id}" references unknown workspace agent "{child}".')
+            graph.add(agent.id, *children)
+        try:
+            graph.prepare()
+        except CycleError as exc:
+            path = " -> ".join(reversed(exc.args[1]))
+            raise ValueError(f"Agent composition cycle: {path}") from exc
         return self
 
 
