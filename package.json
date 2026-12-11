@@ -1,0 +1,16 @@
+{
+  "name": "ai-chatbot-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @platform/adk-core && npm run build -w @platform/mcp-connectors && npm run build -w @platform/chat-widget && npm run build -w @platform/runtime-api && npm run build -w @platform/admin-studio",
+    "test": "npm test -w @platform/adk-core",
+    "dev:api": "npm run dev -w @platform/runtime-api",
+    "dev:studio": "npm run dev -w @platform/admin-studio"
+  }
+}
