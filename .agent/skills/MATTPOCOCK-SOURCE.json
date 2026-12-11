@@ -1,0 +1,435 @@
+{
+  "Repository": "https://github.com/mattpocock/skills",
+  "Plugin": "mattpocock-skills",
+  "Version": "1.3.2",
+  "Revision": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+  "InstalledFor": "Antigravity",
+  "InstalledOn": "2026-12-11",
+  "SkillCount": 27,
+  "FileCount": 78,
+  "Skills": [
+    "ask-matt",
+    "diagnosing-bugs",
+    "grill-with-docs",
+    "triage",
+    "improve-codebase-architecture",
+    "setup-matt-pocock-skills",
+    "tdd",
+    "to-spec",
+    "to-tickets",
+    "wayfinder",
+    "implement",
+    "implement-spec",
+    "prototype",
+    "research",
+    "domain-modeling",
+    "codebase-design",
+    "code-review",
+    "pr",
+    "retro",
+    "wizard",
+    "grill-me",
+    "grilling",
+    "handoff",
+    "teach",
+    "to-questionnaire",
+    "wait-what",
+    "writing-for-agents"
+  ],
+  "Files": [
+    {
+      "Path": "ask-matt/PHASE-BOUNDARIES.md",
+      "SourcePath": "skills/engineering/ask-matt/PHASE-BOUNDARIES.md",
+      "Sha256": "4E2A891BEB182DF8C2EB2A7DFBFF20BA43AE008D29C77AC41B005181018F7CCD"
+    },
+    {
+      "Path": "ask-matt/SKILL.md",
+      "SourcePath": "skills/engineering/ask-matt/SKILL.md",
+      "Sha256": "39599FABAF8433A058B77B47331B58D7C3CC09AFF878335E57AAEA59DB7252A2"
+    },
+    {
+      "Path": "ask-matt/agents/openai.yaml",
+      "SourcePath": "skills/engineering/ask-matt/agents/openai.yaml",
+      "Sha256": "D30CFA5B0E84E2CA10B8D263B9DFCC13C3AA089AE6BC26096BC549FC037D274E"
+    },
+    {
+      "Path": "diagnosing-bugs/SKILL.md",
+      "SourcePath": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "Sha256": "AA87B0AC245C6D1B203C4678EB34DC101AF02291448780C55C5E58CCC1619BD7"
+    },
+    {
+      "Path": "diagnosing-bugs/agents/openai.yaml",
+      "SourcePath": "skills/engineering/diagnosing-bugs/agents/openai.yaml",
+      "Sha256": "167AB1659754B8C53706ECCA7502CCC7FB219FF14F0C36BFB1DB05AE31A8AC58"
+    },
+    {
+      "Path": "diagnosing-bugs/scripts/hitl-loop.template.sh",
+      "SourcePath": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
+      "Sha256": "063EF14E7212113C7778258172E7C76E963926963E448934048F505D6E576E8F"
+    },
+    {
+      "Path": "grill-with-docs/SKILL.md",
+      "SourcePath": "skills/engineering/grill-with-docs/SKILL.md",
+      "Sha256": "ABC0FA7948DB18B5FB0E1CC1C522AC5FF47D874E2DA1E5DF60619D79BE11F38B"
+    },
+    {
+      "Path": "grill-with-docs/agents/openai.yaml",
+      "SourcePath": "skills/engineering/grill-with-docs/agents/openai.yaml",
+      "Sha256": "81E6AF95559517A292767439DA8F46A468B4D88A6773A3316D511A428EB16FF3"
+    },
+    {
+      "Path": "triage/AGENT-BRIEF.md",
+      "SourcePath": "skills/engineering/triage/AGENT-BRIEF.md",
+      "Sha256": "9160800AD5483816F5BCD7F5AA62CFB6DBB16E6343D0754B9BB739815145FA15"
+    },
+    {
+      "Path": "triage/OUT-OF-SCOPE.md",
+      "SourcePath": "skills/engineering/triage/OUT-OF-SCOPE.md",
+      "Sha256": "A48A2C63F0520EAA08CD68705030A77428E7BA6647834C7A644AD9CDA396E4AE"
+    },
+    {
+      "Path": "triage/SKILL.md",
+      "SourcePath": "skills/engineering/triage/SKILL.md",
+      "Sha256": "797F4371A4CEA1B564ECFDC7A603089ACF3C023454E47CCB0B3307C62DE279F8"
+    },
+    {
+      "Path": "triage/agents/openai.yaml",
+      "SourcePath": "skills/engineering/triage/agents/openai.yaml",
+      "Sha256": "D930356B9F23B89361F5B8F4FEF87C911B35531B15A9005956C944A1058973AE"
+    },
+    {
+      "Path": "improve-codebase-architecture/HTML-REPORT.md",
+      "SourcePath": "skills/engineering/improve-codebase-architecture/HTML-REPORT.md",
+      "Sha256": "870ACB4262373AE536AF7D1F4A9B56D33E7E7FAA632BD425C09EDB4F897FB828"
+    },
+    {
+      "Path": "improve-codebase-architecture/SKILL.md",
+      "SourcePath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "Sha256": "F966ED69E56B37B8B616290A4134CE219BCCB07F4F03FC05FA3E410121955533"
+    },
+    {
+      "Path": "improve-codebase-architecture/agents/openai.yaml",
+      "SourcePath": "skills/engineering/improve-codebase-architecture/agents/openai.yaml",
+      "Sha256": "6B69701FC3F4F31EC626C1AE5C090DC5C640FAB147A63BE81B575C2F9C5231FA"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/domain.md",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/domain.md",
+      "Sha256": "20EE347CFCB4BD2266A8B747C11CA6C3DEC85FF4CC38319DE88CC3CADC12C80B"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/issue-tracker-github.md",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md",
+      "Sha256": "234FDACA2FD5CD27A47D8D3E15DBCB4F1BC16CCFCEFCC9E0822AB885D44210B4"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/issue-tracker-gitlab.md",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/issue-tracker-gitlab.md",
+      "Sha256": "7DBF98D4FA091DD56B00FDB2F453F241F9F077934BF96486A2951B0A2E04C463"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/issue-tracker-local.md",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/issue-tracker-local.md",
+      "Sha256": "A604B658F0730EAE3107671B09323ED8382BD546E82DC3BEDC265BCCBEB35021"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/SKILL.md",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "Sha256": "F5E0B776E72C983E6A2E9D65295F7F6C98778D821FEABC0825B5B458347094C6"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/triage-labels.md",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/triage-labels.md",
+      "Sha256": "713ABCDD778059289BC4ED8278D14787F719707D429DA716AE814E69A727843C"
+    },
+    {
+      "Path": "setup-matt-pocock-skills/agents/openai.yaml",
+      "SourcePath": "skills/engineering/setup-matt-pocock-skills/agents/openai.yaml",
+      "Sha256": "53D0BF3786862A1CB5013CA78F12013B166D0819823DAE0D3F9EB13EEE2ACDF2"
+    },
+    {
+      "Path": "tdd/mocking.md",
+      "SourcePath": "skills/engineering/tdd/mocking.md",
+      "Sha256": "73A10B6A26B56197C738A764C1E4205AF98C74553F4A713795997F6BC35B917D"
+    },
+    {
+      "Path": "tdd/SKILL.md",
+      "SourcePath": "skills/engineering/tdd/SKILL.md",
+      "Sha256": "969583080CAF842AE86A53501A0091ECED13FD89CAD65D3AA75C09112318FF33"
+    },
+    {
+      "Path": "tdd/tests.md",
+      "SourcePath": "skills/engineering/tdd/tests.md",
+      "Sha256": "0B401F98BD3684D2FEA6440D6946AFCF8F5F68AC6A65599DD7A2B90DD9F02EB5"
+    },
+    {
+      "Path": "tdd/agents/openai.yaml",
+      "SourcePath": "skills/engineering/tdd/agents/openai.yaml",
+      "Sha256": "F8E2AFC1FBCD6A6E1178C30F290CA9F2286C949A0B74B8B68FD14F198B78EBAC"
+    },
+    {
+      "Path": "to-spec/SKILL.md",
+      "SourcePath": "skills/engineering/to-spec/SKILL.md",
+      "Sha256": "C73A2250BEAC0479E384F5466E834BB54CE6E30B7F8705E9999BA840D9D59B36"
+    },
+    {
+      "Path": "to-spec/agents/openai.yaml",
+      "SourcePath": "skills/engineering/to-spec/agents/openai.yaml",
+      "Sha256": "55037139831219743DDA1F716FE69EAB3366E922529F69CC988FEA3B1D34C74A"
+    },
+    {
+      "Path": "to-tickets/SKILL.md",
+      "SourcePath": "skills/engineering/to-tickets/SKILL.md",
+      "Sha256": "63661CA42B9A20BB6F922F01BB96693E0C24670DB0CE32F8278FA4C52A01658C"
+    },
+    {
+      "Path": "to-tickets/agents/openai.yaml",
+      "SourcePath": "skills/engineering/to-tickets/agents/openai.yaml",
+      "Sha256": "E396B8CAAF6CDD95C94CF707A7CA2FA5C3A04B37AE5D4301B5B360A7FF7A34CB"
+    },
+    {
+      "Path": "wayfinder/SKILL.md",
+      "SourcePath": "skills/engineering/wayfinder/SKILL.md",
+      "Sha256": "D056C651AEEB88C07EAE686D85A9E45B5DB76723666E5956B553917E84B66BC6"
+    },
+    {
+      "Path": "wayfinder/agents/openai.yaml",
+      "SourcePath": "skills/engineering/wayfinder/agents/openai.yaml",
+      "Sha256": "3E698CDFF8E84D0E900D8DEC535060E9E6D16D923B313EEFD881E958D164E37A"
+    },
+    {
+      "Path": "implement/SKILL.md",
+      "SourcePath": "skills/engineering/implement/SKILL.md",
+      "Sha256": "2E6B1B9C916CA2D91920353BE2EE5381B6887A51C4BD5CF19671D199BB5E77BD"
+    },
+    {
+      "Path": "implement/agents/openai.yaml",
+      "SourcePath": "skills/engineering/implement/agents/openai.yaml",
+      "Sha256": "8494F83602C58F8AB33D047D0516CDB90B8C29E6D564DE0CEF810DAACA378BCB"
+    },
+    {
+      "Path": "implement-spec/SKILL.md",
+      "SourcePath": "skills/engineering/implement-spec/SKILL.md",
+      "Sha256": "767125174BDABBB5805369D64C9EDB21F356926460FB5170B85473971CC4195A"
+    },
+    {
+      "Path": "implement-spec/agents/openai.yaml",
+      "SourcePath": "skills/engineering/implement-spec/agents/openai.yaml",
+      "Sha256": "143DB4AAAEE1DFEE7DB6DA5DAB41501FB3852BE498FB719DD52F1E21F29A383F"
+    },
+    {
+      "Path": "prototype/LOGIC.md",
+      "SourcePath": "skills/engineering/prototype/LOGIC.md",
+      "Sha256": "8D7E31DE7CE73B8E62F207E3F3ECBD90A7A54FDC728F8965F5F0739976F9959A"
+    },
+    {
+      "Path": "prototype/SKILL.md",
+      "SourcePath": "skills/engineering/prototype/SKILL.md",
+      "Sha256": "46F6D37D50FC65DFC59F30723D8B4128895C009D0B8CCE337AF8B44D288C99D0"
+    },
+    {
+      "Path": "prototype/UI.md",
+      "SourcePath": "skills/engineering/prototype/UI.md",
+      "Sha256": "5EA83263BA72174C9055D58045F053D6577C0DB6802C1E15BD1468DD16F78A0B"
+    },
+    {
+      "Path": "prototype/agents/openai.yaml",
+      "SourcePath": "skills/engineering/prototype/agents/openai.yaml",
+      "Sha256": "CC1CE1CEABA1442C431DC76ABB84B271AD72ECB94DCEFEE53130DF742DC11787"
+    },
+    {
+      "Path": "research/SKILL.md",
+      "SourcePath": "skills/engineering/research/SKILL.md",
+      "Sha256": "4422D07F1375712F0ECFADC05E6210BAD2880F1D36EAB32F62760EED344F935A"
+    },
+    {
+      "Path": "research/agents/openai.yaml",
+      "SourcePath": "skills/engineering/research/agents/openai.yaml",
+      "Sha256": "73840328DFA6B689D81EE645D8AAF8570A0CC44D64A32B119EA6091D2828D412"
+    },
+    {
+      "Path": "domain-modeling/ADR-FORMAT.md",
+      "SourcePath": "skills/engineering/domain-modeling/ADR-FORMAT.md",
+      "Sha256": "471B39E9462B9C8C7E1DB226D74F32454F996005A7B0649783001E927B3E5B7F"
+    },
+    {
+      "Path": "domain-modeling/GLOSSARY-FORMAT.md",
+      "SourcePath": "skills/engineering/domain-modeling/GLOSSARY-FORMAT.md",
+      "Sha256": "16A4885A8E214B1B9AAE1FF8DBB28ACF2611A25834203586EDC5B02E64143B26"
+    },
+    {
+      "Path": "domain-modeling/SKILL.md",
+      "SourcePath": "skills/engineering/domain-modeling/SKILL.md",
+      "Sha256": "E841E46F5E60D4117D2C64DEDBDF5C2AC12EA7429258E14791600E29371AC1E9"
+    },
+    {
+      "Path": "domain-modeling/agents/openai.yaml",
+      "SourcePath": "skills/engineering/domain-modeling/agents/openai.yaml",
+      "Sha256": "CE496C77C77A090877BFF10F198C9770FB52E23088351350EA0826380F948FF8"
+    },
+    {
+      "Path": "codebase-design/DEEPENING.md",
+      "SourcePath": "skills/engineering/codebase-design/DEEPENING.md",
+      "Sha256": "A67260CB384580B60430486EDEB47A6E656EA5F8A42B7196B24461459031F00C"
+    },
+    {
+      "Path": "codebase-design/DESIGN-IT-TWICE.md",
+      "SourcePath": "skills/engineering/codebase-design/DESIGN-IT-TWICE.md",
+      "Sha256": "43E788220BDE5CE60C5F8932B6BDE7A758ED63E22DDC0D658DBF6460D8950A6C"
+    },
+    {
+      "Path": "codebase-design/SKILL.md",
+      "SourcePath": "skills/engineering/codebase-design/SKILL.md",
+      "Sha256": "362B0BEC828219D9F4B08CA7C466164E67253BDD817359258E60D2E9C5692A8F"
+    },
+    {
+      "Path": "codebase-design/agents/openai.yaml",
+      "SourcePath": "skills/engineering/codebase-design/agents/openai.yaml",
+      "Sha256": "967DF5C80A2A00E8FEA9CE0E7914FB57114C93D16BAA3B7743347A4DFEED61FC"
+    },
+    {
+      "Path": "code-review/SKILL.md",
+      "SourcePath": "skills/engineering/code-review/SKILL.md",
+      "Sha256": "479120F48D44A2D94A22E23B0FBB3FBB492AF03635CA10EA450D716CCFB6BDEA"
+    },
+    {
+      "Path": "code-review/agents/openai.yaml",
+      "SourcePath": "skills/engineering/code-review/agents/openai.yaml",
+      "Sha256": "3F72329747A916AC8AB2B4004490C79E1BE6774A8A83E5B258D6DDC7E866ABFE"
+    },
+    {
+      "Path": "pr/CREDITS.md",
+      "SourcePath": "skills/engineering/pr/CREDITS.md",
+      "Sha256": "F5B7F7EAD794F672324EB6A2CDC6986840E452ABF15D72938084B645074BD149"
+    },
+    {
+      "Path": "pr/SKILL.md",
+      "SourcePath": "skills/engineering/pr/SKILL.md",
+      "Sha256": "57658BACA2E50E9CF98FDB6B74A51F2AFD34B71019D516F7C5D45A51A28354B0"
+    },
+    {
+      "Path": "pr/agents/openai.yaml",
+      "SourcePath": "skills/engineering/pr/agents/openai.yaml",
+      "Sha256": "33B71355C3EC06963D9A276BAFF9E9BF89A1AC69A5B9489A368C95021A8D6CC4"
+    },
+    {
+      "Path": "retro/SKILL.md",
+      "SourcePath": "skills/engineering/retro/SKILL.md",
+      "Sha256": "76679A00D4682ECCA0519EA478A29F7246555F7AC7852BAEAA2A9C7379C52BAA"
+    },
+    {
+      "Path": "retro/agents/openai.yaml",
+      "SourcePath": "skills/engineering/retro/agents/openai.yaml",
+      "Sha256": "61AFAA61443DA49B3FF8FCC9D04735362BFEC03E213791226134A3A21A9C6FD3"
+    },
+    {
+      "Path": "wizard/SKILL.md",
+      "SourcePath": "skills/engineering/wizard/SKILL.md",
+      "Sha256": "DBEFB750EAE07D9F8B05AB1084F6ACFDDA2752DF2A6B577C46A505E2BC790164"
+    },
+    {
+      "Path": "wizard/template.sh",
+      "SourcePath": "skills/engineering/wizard/template.sh",
+      "Sha256": "79BB644455D8AB249AB5DE67E35F873EA846CDC10698FDFBB6C223AF52647AB8"
+    },
+    {
+      "Path": "wizard/agents/openai.yaml",
+      "SourcePath": "skills/engineering/wizard/agents/openai.yaml",
+      "Sha256": "B9A0F4A716A64ADA207AA4B38CE53981729CDE053D87A39F2D51AD2DD30D3249"
+    },
+    {
+      "Path": "grill-me/SKILL.md",
+      "SourcePath": "skills/productivity/grill-me/SKILL.md",
+      "Sha256": "19E660207B447ACF6EE0D600471C02E549C7ACA8FB3AB38FDC2C7056AA442FC8"
+    },
+    {
+      "Path": "grill-me/agents/openai.yaml",
+      "SourcePath": "skills/productivity/grill-me/agents/openai.yaml",
+      "Sha256": "C03A1EEE1161BB70CA360B3D17705638B93BC8EEC41319732725DC05A53196A5"
+    },
+    {
+      "Path": "grilling/SKILL.md",
+      "SourcePath": "skills/productivity/grilling/SKILL.md",
+      "Sha256": "707F369A30A7325C6D5EA5F2FA9248914CCB8E84EF9006702B6EF676304CABDD"
+    },
+    {
+      "Path": "grilling/agents/openai.yaml",
+      "SourcePath": "skills/productivity/grilling/agents/openai.yaml",
+      "Sha256": "AD75163922FF8263ACDD25EBC37420E8FCF1FCCB93483FD5742E9BD26F5C45F6"
+    },
+    {
+      "Path": "handoff/SKILL.md",
+      "SourcePath": "skills/productivity/handoff/SKILL.md",
+      "Sha256": "950279D4F91DF5F3BE301A51AAB223158972BCCEAE4B92F48E6E47A9D9D606E9"
+    },
+    {
+      "Path": "handoff/agents/openai.yaml",
+      "SourcePath": "skills/productivity/handoff/agents/openai.yaml",
+      "Sha256": "DEB645C801764579994BD23D1954AA991EF1D0D55BF30043D47ADA631FCFF5F4"
+    },
+    {
+      "Path": "teach/LEARNING-RECORD-FORMAT.md",
+      "SourcePath": "skills/productivity/teach/LEARNING-RECORD-FORMAT.md",
+      "Sha256": "084E004CF412D435F40D34A3309D1E6C0E0345B894889FC24C5F0CD573984CA5"
+    },
+    {
+      "Path": "teach/MISSION-FORMAT.md",
+      "SourcePath": "skills/productivity/teach/MISSION-FORMAT.md",
+      "Sha256": "44EA82D5F57A626086BDE99C70CD229CDEF67998E8502C1CBCD50504F57F989A"
+    },
+    {
+      "Path": "teach/RESOURCES-FORMAT.md",
+      "SourcePath": "skills/productivity/teach/RESOURCES-FORMAT.md",
+      "Sha256": "377E70F83D41FDC2623037410600194655A2F7DF41000925C24CC437DA074AB5"
+    },
+    {
+      "Path": "teach/SKILL.md",
+      "SourcePath": "skills/productivity/teach/SKILL.md",
+      "Sha256": "D9480A846C88BB1151947EB484BAB1A8C9A84AF4D9DDF1EA0F6FB7FE639CF9B3"
+    },
+    {
+      "Path": "teach/agents/openai.yaml",
+      "SourcePath": "skills/productivity/teach/agents/openai.yaml",
+      "Sha256": "80E96A4D492AD8538E609672361E8543B69E7B22CE83BE0EFC2E5532472EDE69"
+    },
+    {
+      "Path": "to-questionnaire/SKILL.md",
+      "SourcePath": "skills/productivity/to-questionnaire/SKILL.md",
+      "Sha256": "77825120815C21400F82E2794FAF342D1D1A4AB1493BE3FE061857885D26B768"
+    },
+    {
+      "Path": "to-questionnaire/agents/openai.yaml",
+      "SourcePath": "skills/productivity/to-questionnaire/agents/openai.yaml",
+      "Sha256": "0B5ED84D805809777A15371C946A70F98321E3C6400FCE5FCD74DF71D40E860B"
+    },
+    {
+      "Path": "wait-what/SKILL.md",
+      "SourcePath": "skills/productivity/wait-what/SKILL.md",
+      "Sha256": "95393F96E730B20DABC6B425515CB6292D34BD9A91859A03C2C821E24D321112"
+    },
+    {
+      "Path": "wait-what/agents/openai.yaml",
+      "SourcePath": "skills/productivity/wait-what/agents/openai.yaml",
+      "Sha256": "E0D9BEDDF0093B3CF05DE2722699AFFAB5D240E5950469E208D59C1F0ED91BEF"
+    },
+    {
+      "Path": "writing-for-agents/SKILL-MECHANICS.md",
+      "SourcePath": "skills/productivity/writing-for-agents/SKILL-MECHANICS.md",
+      "Sha256": "86F112C08D785CC224C13DCDA75C0724B74BD62622CC61D4B7AB3DBBAF37F6FC"
+    },
+    {
+      "Path": "writing-for-agents/SKILL.md",
+      "SourcePath": "skills/productivity/writing-for-agents/SKILL.md",
+      "Sha256": "1C0C4EBF2D221917591144F0CED4FE46DAE13301CB3D6D93FC88ECF0DDA6AED2"
+    },
+    {
+      "Path": "writing-for-agents/agents/openai.yaml",
+      "SourcePath": "skills/productivity/writing-for-agents/agents/openai.yaml",
+      "Sha256": "486C388ED1BABAC6EA25001147B41D3FF6C8892B0128AE1B0BEF8FEEA6363428"
+    }
+  ],
+  "License": {
+    "Path": "LICENSE.mattpocock",
+    "Sha256": "4981C5F6A90EB3A969DACABB9350F5A75695FF3910B39B6534952908DFDC5FF7"
+  }
+}

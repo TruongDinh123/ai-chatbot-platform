@@ -1,0 +1,45 @@
+ M .gitignore
+ D apps/runtime-api/package.json
+ D apps/runtime-api/src/index.ts
+ D apps/runtime-api/src/middleware/errorHandler.ts
+ D apps/runtime-api/src/routes/chat.ts
+ D apps/runtime-api/src/routes/controlPlane.ts
+ D apps/runtime-api/tsconfig.json
+ M package.json
+ D packages/adk-core/package.json
+ D packages/adk-core/src/factory/agentFactory.ts
+ D packages/adk-core/src/factory/workflowFactory.ts
+ D packages/adk-core/src/guardrails/guardrails.ts
+ D packages/adk-core/src/index.ts
+ D packages/adk-core/src/registry/callbackRegistry.ts
+ D packages/adk-core/src/registry/toolRegistry.ts
+ D packages/adk-core/src/runtime/workspaceRuntime.ts
+ D packages/adk-core/src/schemas/workspace.ts
+ D packages/adk-core/src/storage/workspaceStore.ts
+ D packages/adk-core/src/tests/adkCore.test.ts
+ D packages/adk-core/tsconfig.json
+?? .agent/tasks/MATT-SETUP-20261211/PLAN.md
+?? .agent/tasks/MATT-SETUP-20261211/PROGRESS.md
+?? .agent/tasks/MATT-SETUP-20261211/baseline-files.json
+?? AGENTS.md
+?? apps/runtime-api/pyproject.toml
+?? apps/runtime-api/src/runtime_api/__init__.py
+?? apps/runtime-api/src/runtime_api/main.py
+?? apps/runtime-api/src/runtime_api/mcp_validator.py
+?? apps/runtime-api/src/runtime_api/routes/chat.py
+?? apps/runtime-api/src/runtime_api/routes/control_plane.py
+?? apps/runtime-api/tests/test_runtime_api.py
+?? packages/adk-core/pyproject.toml
+?? packages/adk-core/src/adk_core/__init__.py
+?? packages/adk-core/src/adk_core/factory/agent_factory.py
+?? packages/adk-core/src/adk_core/factory/workflow_factory.py
+?? packages/adk-core/src/adk_core/guardrails/guardrails.py
+?? packages/adk-core/src/adk_core/plugins/workspace_plugin.py
+?? packages/adk-core/src/adk_core/registry/tool_registry.py
+?? packages/adk-core/src/adk_core/runtime/workspace_runtime.py
+?? packages/adk-core/src/adk_core/schemas/workspace.py
+?? packages/adk-core/src/adk_core/services/adk_services.py
+?? packages/adk-core/src/adk_core/storage/workspace_store.py
+?? packages/adk-core/tests/test_adk_core.py
+?? pyproject.toml
+?? uv.lock

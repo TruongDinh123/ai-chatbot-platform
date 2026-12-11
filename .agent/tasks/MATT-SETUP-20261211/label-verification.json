@@ -1,0 +1,17 @@
+{
+  "Repository": "TruongDinh123/ai-chatbot-platform",
+  "Created": [
+    "needs-triage",
+    "needs-info",
+    "ready-for-agent",
+    "ready-for-human"
+  ],
+  "RequiredTriageLabels": [
+    "wontfix",
+    "needs-triage",
+    "needs-info",
+    "ready-for-agent",
+    "ready-for-human"
+  ],
+  "ExistingLabelsPreserved": 10
+}

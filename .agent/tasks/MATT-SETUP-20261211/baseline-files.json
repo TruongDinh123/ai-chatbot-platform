@@ -1,0 +1,302 @@
+[
+  {
+    "Path": "AGENTS.md",
+    "Exists": true,
+    "Hash": "B3D630B6718DAF748EA0CC8A5F9F6693181F6E08DE55739E3BEEA0EDA170B32D"
+  },
+  {
+    "Path": "apps/runtime-api/pyproject.toml",
+    "Exists": true,
+    "Hash": "658F25E44B5796CF847536D400F88F9BCD26435B5F7C1CBD4062074A2FEF253E"
+  },
+  {
+    "Path": "apps/runtime-api/src/runtime_api/__init__.py",
+    "Exists": true,
+    "Hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "Path": "apps/runtime-api/src/runtime_api/main.py",
+    "Exists": true,
+    "Hash": "D6633A652958727C44F9CFCCCC000C4F64A7290718C75FFD4C608DB2CB2602C4"
+  },
+  {
+    "Path": "apps/runtime-api/src/runtime_api/mcp_validator.py",
+    "Exists": true,
+    "Hash": "4806841C213F978FDB2E06A93E3934E8C14BE928B345C6EB2AA585E3BC0061D1"
+  },
+  {
+    "Path": "apps/runtime-api/src/runtime_api/routes/chat.py",
+    "Exists": true,
+    "Hash": "377B9B713C25BE76F5F8FFA13DE946DFD6F50048790765BC913B0AEEBA93498C"
+  },
+  {
+    "Path": "apps/runtime-api/src/runtime_api/routes/control_plane.py",
+    "Exists": true,
+    "Hash": "D4E350D323361C6379F5ADE7485A6A0A229EBACEE33B448ABA20B23C123C4A9B"
+  },
+  {
+    "Path": "apps/runtime-api/tests/test_runtime_api.py",
+    "Exists": true,
+    "Hash": "0EB227E6DEB403A8F07E424099CA87E28871F8F06A9F3385D408EDE62B99A724"
+  },
+  {
+    "Path": "packages/adk-core/pyproject.toml",
+    "Exists": true,
+    "Hash": "9497783FEB270ED1A4779C579EE06D3E0FC210C52083A95158BC71C47A40DBFA"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/__init__.py",
+    "Exists": true,
+    "Hash": "6FCC9AD6BA382C6767C5DEE2B72D44C97541A6C7B0FE5367A8400A96B01539C9"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/factory/agent_factory.py",
+    "Exists": true,
+    "Hash": "2E8218547DAF6CFF75AC3615C2055DD00486D71627F051AABBC28D99FCBDCF2D"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/factory/workflow_factory.py",
+    "Exists": true,
+    "Hash": "1D1531E9B812A0E67FA1F485D3ADC44E69F7C2F52E9FBB80C99E7D1DFCD70F8B"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/guardrails/guardrails.py",
+    "Exists": true,
+    "Hash": "024801E8F618B972B039DD9FEA5D3D2BC15B57FCFEF1BF1ED38701922BE2531F"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/plugins/workspace_plugin.py",
+    "Exists": true,
+    "Hash": "BA3645DAFF3285161A691AE12152C2BB94E64A938A1B09FA9571ACCF435898D9"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/registry/tool_registry.py",
+    "Exists": true,
+    "Hash": "5055E2760580F18F2F5A0D35A6444259A08ED2D210A4915FFA2F97733A7E906E"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/runtime/workspace_runtime.py",
+    "Exists": true,
+    "Hash": "93DC4C85DB0A7741FFC5193F14805610AFBB266446EF0D7A55C608531AD5BD81"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/schemas/workspace.py",
+    "Exists": true,
+    "Hash": "21689B95D665C5BB8585526D1767912122E219339E6C356382A5343976607800"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/services/adk_services.py",
+    "Exists": true,
+    "Hash": "2E51520EB6F0A88A159C303A0D6CDFB32CE74BCAFAC669EEDE97674A965651E8"
+  },
+  {
+    "Path": "packages/adk-core/src/adk_core/storage/workspace_store.py",
+    "Exists": true,
+    "Hash": "CE986C5961ACF54A5CC6A12B6B086CFA635277DFEA927FEFB2F9D5EA03AF6A43"
+  },
+  {
+    "Path": "packages/adk-core/tests/test_adk_core.py",
+    "Exists": true,
+    "Hash": "0CA22F5252EED7CC181C687A66BD7B1483CD7D3B5735281CA7DF795277404C35"
+  },
+  {
+    "Path": "pyproject.toml",
+    "Exists": true,
+    "Hash": "E8080844ECD8719C2650DF36D4A62F4A1809CE24227290CD026F9792694B9A9F"
+  },
+  {
+    "Path": "uv.lock",
+    "Exists": true,
+    "Hash": "A87795BA09A42A28F7F3CE05A1EBC77BA8EDFB8A063830A5CD8AE05871A52996"
+  },
+  {
+    "Path": ".env.example",
+    "Exists": true,
+    "Hash": "E5F1F16401FB04D99F1F2B45FA186FF9C7DB4B7E68353890B429928CD20C267C"
+  },
+  {
+    "Path": ".gitignore",
+    "Exists": true,
+    "Hash": "03EA8AA96C7D03C518EDDE0E2BCA513FEF5BBD1868228251A303A6AB69DA1812"
+  },
+  {
+    "Path": "README.md",
+    "Exists": true,
+    "Hash": "E34B83CC492709E4F8851650830E1A7B05E30F2AB03A1CB5CB23BF942A06C4E4"
+  },
+  {
+    "Path": "apps/admin-studio/index.html",
+    "Exists": true,
+    "Hash": "740C72AFA82DF35D943624009433C53D076079EC2C445A86FAD780429EE6561B"
+  },
+  {
+    "Path": "apps/admin-studio/package.json",
+    "Exists": true,
+    "Hash": "F1BCEB23D055FFCDAD27A06CEFFC44F43864D89BFC5C3481940587A9091BAA9E"
+  },
+  {
+    "Path": "apps/admin-studio/src/App.tsx",
+    "Exists": true,
+    "Hash": "275FABC879CB650BC748C34ECF57CB5122F8D6F08EE6A37099237CE28D5FA841"
+  },
+  {
+    "Path": "apps/admin-studio/src/main.tsx",
+    "Exists": true,
+    "Hash": "0DA947DB7A7769AB783748D02AD81D60F86EBE320ACB3ECB0B64F5DE5CF24C19"
+  },
+  {
+    "Path": "apps/admin-studio/src/styles.css",
+    "Exists": true,
+    "Hash": "DAE5FB1AAD31B02DA7497539E56EA0D3A7FDACF3D60C29C71D1DD6E88BFB11A3"
+  },
+  {
+    "Path": "apps/admin-studio/src/types.ts",
+    "Exists": true,
+    "Hash": "97EF8FFC077A2DAA94B662542EDCAB1B8703934CB9BD74973BB1287324B11690"
+  },
+  {
+    "Path": "apps/admin-studio/tsconfig.json",
+    "Exists": true,
+    "Hash": "907024541DB1337B3632DB7A376E8196ABB3D79DE70E7F36177778573E5BCCFF"
+  },
+  {
+    "Path": "apps/admin-studio/vite.config.ts",
+    "Exists": true,
+    "Hash": "CE49216882A7BD047311A2E98AEA9B26E8B5F9C68AB665DF0C178D4B240707DB"
+  },
+  {
+    "Path": "apps/runtime-api/package.json",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "apps/runtime-api/src/index.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "apps/runtime-api/src/middleware/errorHandler.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "apps/runtime-api/src/routes/chat.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "apps/runtime-api/src/routes/controlPlane.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "apps/runtime-api/tsconfig.json",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "package-lock.json",
+    "Exists": true,
+    "Hash": "71933CE2AC568ABAFCFBF9F2B4104912293195CF74B454340FE603E5A534F2A6"
+  },
+  {
+    "Path": "package.json",
+    "Exists": true,
+    "Hash": "8C0F9811A8E219A3C033A3E8D21B679744069B2F38FE294C367DFE7D2DE77EC5"
+  },
+  {
+    "Path": "packages/adk-core/package.json",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/factory/agentFactory.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/factory/workflowFactory.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/guardrails/guardrails.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/index.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/registry/callbackRegistry.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/registry/toolRegistry.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/runtime/workspaceRuntime.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/schemas/workspace.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/storage/workspaceStore.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/src/tests/adkCore.test.ts",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/adk-core/tsconfig.json",
+    "Exists": false,
+    "Hash": null
+  },
+  {
+    "Path": "packages/chat-widget/package.json",
+    "Exists": true,
+    "Hash": "9EB4552DBBBDED2DD4B60E54D8B24D39C319A2EE1CC5957FCFF9DFD68DA212BD"
+  },
+  {
+    "Path": "packages/chat-widget/src/index.ts",
+    "Exists": true,
+    "Hash": "7F8823764B8FFDC1774C57A1671541BD4B524ED6FBDF7E1ED359234A7128B2C2"
+  },
+  {
+    "Path": "packages/chat-widget/tsconfig.json",
+    "Exists": true,
+    "Hash": "36A03795ACEE3E3AEFB1E2E93F5E6FCDFDA4EB0C48DD350FD4DAFACB17AB6D38"
+  },
+  {
+    "Path": "packages/mcp-connectors/package.json",
+    "Exists": true,
+    "Hash": "DCEBFEB97436166AFA584BC9E8903E34867531AAE8881A164E9FF9DC0355A9AA"
+  },
+  {
+    "Path": "packages/mcp-connectors/src/index.ts",
+    "Exists": true,
+    "Hash": "A329C9B0DA7EBEEE4B82EF607464F6C20D2BDB7DF4455E5D7E443653C061E77F"
+  },
+  {
+    "Path": "packages/mcp-connectors/tsconfig.json",
+    "Exists": true,
+    "Hash": "770E5F7D09197B74835C647CC7F21D40603D60A572AEC9D6B7770ADFA607E902"
+  },
+  {
+    "Path": "tsconfig.base.json",
+    "Exists": true,
+    "Hash": "A1F2A5CBBAD21BF64D3FEECA6ABF2853157A9ABEF3EB11E2945E8EA183F77382"
+  }
+]

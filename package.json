@@ -4,13 +4,15 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*",
-    "apps/*"
+    "packages/chat-widget",
+    "packages/mcp-connectors",
+    "apps/admin-studio"
   ],
   "scripts": {
-    "build": "npm run build -w @platform/adk-core && npm run build -w @platform/mcp-connectors && npm run build -w @platform/chat-widget && npm run build -w @platform/runtime-api && npm run build -w @platform/admin-studio",
-    "test": "npm test -w @platform/adk-core",
-    "dev:api": "npm run dev -w @platform/runtime-api",
+    "build": "npm run build -w @platform/mcp-connectors && npm run build -w @platform/chat-widget && npm run build -w @platform/admin-studio",
+    "test": "uv run pytest",
+    "test:py": "uv run pytest",
+    "dev:api": "uv run uvicorn runtime_api.main:app --host 0.0.0.0 --port 4000 --reload",
     "dev:studio": "npm run dev -w @platform/admin-studio"
   }
 }
