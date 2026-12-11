@@ -1,3 +1,4 @@
+import { WorkflowCanvasEditor } from './components/WorkflowCanvasEditor';
 import { useEffect, useMemo, useState } from 'react';
 import type {
   AgentDef,
@@ -16,6 +17,11 @@ interface ChatMessage {
   trace?: TraceEntry[];
   role: 'user' | 'bot' | 'warn';
   text: string;
+}
+
+function validationMessage(data: {issues?: {path:string; message:string}[]; detail?: string | {msg:string}[]; message?:string}) {
+  return data.issues?.map(i => `${i.path}: ${i.message}`).join(' | ') ||
+    (Array.isArray(data.detail) ? data.detail.map(i => i.msg).join(' | ') : data.detail) || data.message;
 }
 
 export function App() {
@@ -142,9 +148,7 @@ export function App() {
       });
       const data = await res.json();
       if (!res.ok) {
-        const details = Array.isArray(data.issues)
-          ? data.issues.map((i: { path: string; message: string }) => `${i.path}: ${i.message}`).join(' | ')
-          : Array.isArray(data.detail) ? data.detail.map((i: {msg: string}) => i.msg).join(' | ') : data.detail || data.message;
+        const details = validationMessage(data);
         throw new Error(details || 'Lưu draft thất bại.');
       }
       const updated = data.workspace as WorkspaceRecord;
@@ -170,13 +174,13 @@ export function App() {
         body: JSON.stringify(draft),
       });
       const saveData = await saveRes.json();
-      if (!saveRes.ok) throw new Error(saveData.message || 'Cấu hình chưa hợp lệ.');
+      if (!saveRes.ok) throw new Error(validationMessage(saveData) || 'Cấu hình chưa hợp lệ.');
 
       const pubRes = await fetch(`/api/workspaces/${encodeURIComponent(selectedWorkspace.id)}/publish`, {
         method: 'POST',
       });
       const pubData = await pubRes.json();
-      if (!pubRes.ok) throw new Error(pubData.message || 'Publish thất bại.');
+      if (!pubRes.ok) throw new Error(validationMessage(pubData) || 'Publish thất bại.');
 
       const published = pubData.workspace as WorkspaceRecord;
       setWorkspaces((prev) => prev.map((w) => (w.id === published.id ? published : w)));
@@ -685,34 +689,7 @@ export function App() {
               {/* TAB 4: AGENTS & WORKFLOW */}
               {activeTab === 'agents' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  <section className="card">
-                    <h3 style={{ margin: 0 }}>Cấu hình Workflow Điều phối (ADK 2.0)</h3>
-                    {draft.workflow.nodes.length === 1 && draft.workflow.nodes[0].type === 'agent' ? (
-                      <div className="field">
-                        <label htmlFor="workflow-entry">Entry Agent</label>
-                        <select
-                          id="workflow-entry"
-                          value={draft.workflow.nodes[0].agentId}
-                          onChange={(e) => {
-                            const agentId = e.target.value;
-                            setDraft({
-                              ...draft,
-                              workflow: {
-                                ...draft.workflow,
-                                nodes: draft.workflow.nodes.map((item) => item.type === 'agent' ? { ...item, agentId } : item),
-                              },
-                            });
-                          }}
-                        >
-                          {draft.agents.map((a) => (
-                            <option key={a.id} value={a.id}>{a.name} ({a.id})</option>
-                          ))}
-                        </select>
-                      </div>
-                    ) : (
-                      <pre aria-label="Workflow JSON">{JSON.stringify(draft.workflow, null, 2)}</pre>
-                    )}
-                  </section>
+                  <WorkflowCanvasEditor key={selectedId} workflow={draft.workflow} agents={draft.agents} tools={registries.tools} onChange={workflow => setDraft({...draft, workflow})} />
 
                   <section className="card">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

@@ -1,0 +1,8 @@
+﻿.workflow-grid {display:grid;grid-template-columns:minmax(0,2fr) minmax(14rem,1fr);gap:1rem}
+.workflow-surface {height:28rem;background:#f4f7fa;border:1px solid #bbc7d3;border-radius:.5rem;overflow:hidden;color:#18212a}
+.workflow-grid aside {max-height:28rem;overflow:auto;padding:.75rem;border:1px solid #bbc7d3;border-radius:.5rem}
+.workflow-editor label {display:grid;gap:.25rem;margin:.4rem 0}
+.workflow-bar {display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+.workflow-editor button:not(.react-flow button) {padding:.35rem .65rem;cursor:pointer}
+.workflow-editor fieldset {min-width:0;margin:.8rem 0}
+@media(max-width:760px){.workflow-grid {grid-template-columns:minmax(0,1fr)}}
