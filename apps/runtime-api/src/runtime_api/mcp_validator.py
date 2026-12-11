@@ -7,23 +7,27 @@ from urllib.parse import urlparse
 
 
 def validate_mcp_endpoint(url: str, *, allow_local_dev: bool = False) -> tuple[bool, str | None]:
-    parsed = urlparse(url)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-        return False, "URL không hợp lệ."
-
-    host = parsed.hostname.lower()
-    is_local = host in {"localhost", "127.0.0.1", "::1"}
-    if parsed.scheme != "https" and not (allow_local_dev and is_local):
-        return False, "Bắt buộc dùng HTTPS cho MCP endpoint trong môi trường production."
-
-    if not allow_local_dev:
-        if is_local:
-            return False, "Không cho phép trỏ MCP endpoint tới loopback."
-        try:
-            ip = ipaddress.ip_address(host)
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
-                return False, "Không cho phép trỏ MCP endpoint tới IP nội bộ / link-local."
-        except ValueError:
-            pass
-
+    try:
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        _ = parsed.port
+    except ValueError:
+        return False, "Invalid MCP endpoint."
+    if not host or parsed.username is not None or parsed.password is not None or parsed.fragment:
+        return False, "Invalid MCP endpoint."
+    local = host in {"localhost", "127.0.0.1", "::1"}
+    if local and allow_local_dev and parsed.scheme in {"https", "http"}:
+        return True, None
+    if parsed.scheme != "https":
+        return False, "MCP endpoints require HTTPS."
+    if local or host.endswith(".localhost"):
+        return False, "Loopback MCP endpoints are forbidden."
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        if not all(label and label.isascii() and label.replace("-", "").isalnum() for label in host.split(".")) or host.split(".")[-1].isdigit() or host.split(".")[-1].startswith("0x"):
+            return False, "Invalid MCP hostname."
+    else:
+        if not ip.is_global or ip.is_multicast:
+            return False, "Non-public MCP endpoints are forbidden."
     return True, None

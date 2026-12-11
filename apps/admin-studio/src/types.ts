@@ -29,6 +29,7 @@ export interface AgentDef {
   toolIds: string[];
   allowedRoles?: string[];
   skillIds: string[];
+  mcpServerIds?: string[];
   memoryMode: 'none' | 'preload' | 'load';
   afterAgentCallbacks: CallbackRef[];
 }
