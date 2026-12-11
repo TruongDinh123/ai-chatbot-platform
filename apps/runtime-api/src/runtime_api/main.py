@@ -26,6 +26,7 @@ load_dotenv()
 def create_app(
     data_dir: str | Path | None = None,
     *,
+    mcp_secret_provider: SecretProvider | None = None,
     secret_provider: SecretProvider | None = None,
     model_factory: ModelFactory | None = None,
 ) -> tuple[FastAPI, JsonFileWorkspaceStore, ToolRegistry, WorkspaceRuntimeManager]:
@@ -39,7 +40,8 @@ def create_app(
     store = JsonFileWorkspaceStore(resolved_dir)
     tool_registry = create_default_tool_registry()
     runtime_manager = WorkspaceRuntimeManager(
-        store, tool_registry, secret_provider=secret_provider, model_factory=model_factory,
+        store, tool_registry, mcp_secret_provider=mcp_secret_provider,
+        allow_local_dev=os.getenv("APP_ENV") in {"development", "test"}, secret_provider=secret_provider, model_factory=model_factory,
     )
 
     app = FastAPI(title="AI Chatbot Platform Runtime API", version="1.0.0")

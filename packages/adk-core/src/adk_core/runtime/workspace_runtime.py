@@ -68,10 +68,14 @@ class WorkspaceRuntimeManager:
         session_service: BaseSessionService | None = None,
         memory_service: BaseMemoryService | None = None,
         max_cached_runners: int = 128,
+        mcp_secret_provider: SecretProvider | None = None,
+        allow_local_dev: bool = False,
         secret_provider: SecretProvider | None = None,
         model_factory: ModelFactory | None = None,
     ) -> None:
         self.store = store
+        self.mcp_secret_provider = mcp_secret_provider
+        self.allow_local_dev = allow_local_dev
         self.tool_registry = tool_registry
         self.secret_provider = secret_provider if secret_provider is not None else EnvSecretProvider()
         self.model_factory = model_factory
@@ -86,6 +90,7 @@ class WorkspaceRuntimeManager:
         """Compile with the same dependencies for config validation and chat."""
         return build_workspace_app(
             workspace_id, config, self.tool_registry,
+            mcp_secret_provider=self.mcp_secret_provider, allow_local_dev=self.allow_local_dev,
             secret_provider=self.secret_provider, model_factory=self.model_factory,
         )
 

@@ -19,17 +19,21 @@ def build_root_runnable(
     config: WorkspaceConfig,
     tool_registry: ToolRegistry,
     *,
+    workspace_id: str | None = None,
+    mcp_secret_provider: SecretProvider | None = None,
+    allow_local_dev: bool = False,
     secret_provider: SecretProvider | None = None,
     model_factory: ModelFactory | None = None,
 ) -> BaseAgent | Workflow:
     """Compile agents and workflow definition into an executable ADK root node."""
-    return _compile_root(config, _build_agents(config, tool_registry, secret_provider, model_factory))
+    return _compile_root(config, _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev))
 
 
-def _build_agents(config, tool_registry, secret_provider, model_factory) -> dict[str, LlmAgent]:
+def _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev) -> dict[str, LlmAgent]:
     return {
         agent_def.id: build_llm_agent(
             agent_def, config, tool_registry,
+            workspace_id=workspace_id, mcp_secret_provider=mcp_secret_provider, allow_local_dev=allow_local_dev,
             secret_provider=secret_provider, model_factory=model_factory,
         )
         for agent_def in config.agents
@@ -84,11 +88,13 @@ def build_workspace_app(
     config: WorkspaceConfig,
     tool_registry: ToolRegistry,
     *,
+    mcp_secret_provider: SecretProvider | None = None,
+    allow_local_dev: bool = False,
     secret_provider: SecretProvider | None = None,
     model_factory: ModelFactory | None = None,
 ) -> App:
     """Wrap compiled root runnable in an ADK App with WorkspaceCorePlugin & optional ContextCacheConfig."""
-    agents = _build_agents(config, tool_registry, secret_provider, model_factory)
+    agents = _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev)
     root_node = _compile_root(config, agents)
     policies = {}
     for definition in config.agents:

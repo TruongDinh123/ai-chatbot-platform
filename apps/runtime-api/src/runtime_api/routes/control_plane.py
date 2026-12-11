@@ -25,6 +25,13 @@ def create_control_plane_router(
 ) -> APIRouter:
     router = APIRouter(prefix="/api")
 
+    def validate_endpoints(draft: WorkspaceConfig) -> None:
+        allow_local_dev = os.getenv("APP_ENV") in {"development", "test"}
+        for mcp in draft.mcp_servers:
+            valid, reason = validate_mcp_endpoint(mcp.endpoint_url, allow_local_dev=allow_local_dev)
+            if not valid:
+                raise HTTPException(status_code=400, detail=f'MCP "{mcp.name}": {reason}')
+
     @router.get("/registries")
     async def get_registries() -> dict[str, object]:
         return {
@@ -50,6 +57,8 @@ def create_control_plane_router(
     async def create_workspace(payload: dict[str, object]) -> dict[str, object]:
         try:
             data = WorkspaceCreateInput.model_validate(payload)
+            if data.config is not None:
+                validate_endpoints(data.config)
             created = await store.create(data)
             return {"workspace": created.model_dump(by_alias=True)}
         except ValidationError as exc:
@@ -73,11 +82,7 @@ def create_control_plane_router(
         except ValidationError as exc:
             raise HTTPException(status_code=400, detail=exc.errors(include_context=False, include_input=False)) from exc
 
-        allow_local_dev = os.getenv("APP_ENV", "development") != "production"
-        for mcp in draft.mcp_servers:
-            valid, reason = validate_mcp_endpoint(mcp.endpoint_url, allow_local_dev=allow_local_dev)
-            if not valid:
-                raise HTTPException(status_code=400, detail=f'MCP "{mcp.name}": {reason}')
+        validate_endpoints(draft)
 
         try:
             runtime_manager.compile_app(workspace_id, draft)
@@ -96,6 +101,7 @@ def create_control_plane_router(
         if not existing:
             raise HTTPException(status_code=404, detail=f'Không tìm thấy workspace "{workspace_id}".')
         try:
+            validate_endpoints(existing.draft)
             runtime_manager.compile_app(workspace_id, existing.draft)
             published = await store.publish(workspace_id)
         except ValueError as exc:

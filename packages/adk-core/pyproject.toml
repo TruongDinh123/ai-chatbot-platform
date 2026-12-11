@@ -5,6 +5,7 @@ description = "Core multi-workspace ADK engine (Plugins, RunnerRegistry, Session
 requires-python = ">=3.11"
 dependencies = [
     "google-adk>=1.0.0",
+    "mcp>=2.3.0",
     "pydantic>=2.9.0",
 ]
 

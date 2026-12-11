@@ -62,6 +62,7 @@ class SkillDef(CamelModel):
 class McpServerRef(CamelModel):
     id: str = Field(min_length=1)
     name: str = Field(min_length=1)
+    transport: Literal["streamable_http", "sse"] = "streamable_http"
     endpoint_url: str = Field(min_length=1)
     auth_secret_ref: str = Field(min_length=1)
     allowed_tools: list[str] = Field(default_factory=list)
@@ -80,6 +81,7 @@ class AgentDef(CamelModel):
     description: str = Field(min_length=1)
     instruction: str = Field(min_length=1)
     tool_ids: list[str] = Field(default_factory=list)
+    mcp_server_ids: list[str] = Field(default_factory=list)
     sub_agent_ids: list[str] = Field(default_factory=list)
     agent_tool_ids: list[str] = Field(default_factory=list)
     output_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]+$")
@@ -114,6 +116,18 @@ class WorkspaceConfig(CamelModel):
     mcp_servers: list[McpServerRef] = Field(default_factory=list)
     agents: list[AgentDef] = Field(min_length=1)
     workflow: WorkflowDef
+
+    @model_validator(mode="after")
+    def validate_connector_bindings(self) -> WorkspaceConfig:
+        servers = {server.id: server for server in self.mcp_servers}
+        if len(servers) != len(self.mcp_servers):
+            raise ValueError("Duplicate MCP server ID")
+        for agent in self.agents:
+            for connector in agent.mcp_server_ids:
+                server = servers.get(connector)
+                if server is None or not server.enabled:
+                    raise ValueError(f"Agent {agent.id}: MCP server {connector} is missing or disabled")
+        return self
 
     @model_validator(mode="after")
     def validate_composition(self) -> WorkspaceConfig:

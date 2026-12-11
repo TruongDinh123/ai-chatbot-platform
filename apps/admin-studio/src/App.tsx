@@ -868,6 +868,21 @@ export function App() {
                           </div>
                         </div>
 
+                        <fieldset className="field">
+                          <legend>MCP Connectors</legend>
+                          <div className="check-grid">
+                            {draft.mcpServers.filter((server) => server.enabled).map((server) => {
+                              const ids = ag.mcpServerIds ?? [];
+                              return <label key={server.id} className="check-pill">
+                                <input type="checkbox" checked={ids.includes(server.id)}
+                                  onChange={(e) => updateAgent(idx, { mcpServerIds: e.target.checked
+                                    ? [...ids, server.id] : ids.filter((id) => id !== server.id) })} />
+                                {server.name}
+                              </label>;
+                            })}
+                          </div>
+                        </fieldset>
+
                         <div className="field">
                           <label>Skills gắn cho Agent</label>
                           <div className="check-grid">
