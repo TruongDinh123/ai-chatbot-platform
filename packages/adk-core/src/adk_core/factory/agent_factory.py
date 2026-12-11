@@ -9,6 +9,7 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.models.google_llm import Gemini
 from google.adk.skills import models as skill_models
 from google.adk.tools import load_memory, preload_memory
+from google.adk.tools.agent_tool import AgentTool
 from google.adk.tools.skill_toolset import SkillToolset
 from google.genai import types
 
@@ -90,7 +91,18 @@ def build_llm_agent(
         # Model constructors may include credential-bearing arguments in their errors.
         raise ValueError("Could not initialize the workspace model.") from None
 
+    definitions = {item.id: item for item in config.agents}
+
+    def build_child(child_id: str) -> LlmAgent:
+        return build_llm_agent(
+            definitions[child_id], config, tool_registry,
+            secret_provider=secret_provider, model_factory=model_factory,
+        )
+
+    tools.extend(AgentTool(agent=build_child(child)) for child in agent_def.agent_tool_ids)
     return LlmAgent(
+        sub_agents=[build_child(child) for child in agent_def.sub_agent_ids],
+        output_key=agent_def.output_key,
         name=agent_def.name,
         model=model,
         description=agent_def.description,

@@ -27,6 +27,9 @@ export interface AgentDef {
   description: string;
   instruction: string;
   toolIds: string[];
+  subAgentIds?: string[];
+  agentToolIds?: string[];
+  outputKey?: string | null;
   allowedRoles?: string[];
   skillIds: string[];
   memoryMode: 'none' | 'preload' | 'load';
