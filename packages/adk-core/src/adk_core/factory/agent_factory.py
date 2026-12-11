@@ -49,6 +49,15 @@ def build_llm_agent(
     model_factory: ModelFactory | None = None,
 ) -> LlmAgent:
     """Instantiate a single LlmAgent from AgentDef without per-agent callback clutter."""
+    servers = {server.id: server for server in config.mcp_servers}
+    for connector_id in agent_def.mcp_server_ids:
+        server = servers.get(connector_id)
+        if server is None or not server.enabled:
+            raise ValueError(f"MCP server {connector_id} is missing or disabled")
+        if secret_provider is None or isinstance(secret_provider, EnvSecretProvider):
+            if not server.auth_secret_ref.startswith("MCP_SECRET_"):
+                raise ValueError("MCP environment references must start with MCP_SECRET_")
+
     skill_map = {s.id: s for s in config.skills}
     resolved_skills: list[SkillDef] = []
     for skill_id in agent_def.skill_ids:
