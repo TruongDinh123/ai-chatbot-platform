@@ -156,7 +156,7 @@ class WorkspaceRuntimeManager:
                 session_id=session_id,
                 state={
                     "user:workspace_id": entry.workspace.id,
-                    "user:roles": roles or ["user"],
+                    "user:roles": roles if roles is not None else ["user"],
                 },
             )
 
@@ -170,6 +170,7 @@ class WorkspaceRuntimeManager:
                 user_id=user_id,
                 session_id=session_id,
                 new_message=user_content,
+                state_delta={"user:roles": roles if roles is not None else ["user"]},
             ):
                 content = getattr(event, "content", None)
                 if not content or not getattr(content, "parts", None):

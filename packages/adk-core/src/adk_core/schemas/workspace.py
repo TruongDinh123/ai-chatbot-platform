@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from typing import Annotated, Any, Literal
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 
 ALLOWED_MODELS: tuple[str, ...] = (
@@ -79,6 +79,7 @@ class AgentDef(CamelModel):
     description: str = Field(min_length=1)
     instruction: str = Field(min_length=1)
     tool_ids: list[str] = Field(default_factory=list)
+    allowed_roles: list[Annotated[str, StringConstraints(strict=True, strip_whitespace=True, min_length=1)]] = Field(default_factory=list)
     skill_ids: list[str] = Field(default_factory=list)
     memory_mode: Literal["none", "preload", "load"] = "preload"
     after_agent_callbacks: list[CallbackRef] = Field(default_factory=list)
