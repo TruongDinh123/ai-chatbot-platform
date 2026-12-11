@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
+from google.adk.tools.mcp_tool import McpToolset, SseConnectionParams, StreamableHTTPConnectionParams
+from adk_core.services.mcp_endpoint import validate_mcp_endpoint
 
 from google.adk.agents import LlmAgent
 from google.adk.models.base_llm import BaseLlm
@@ -46,19 +49,13 @@ def build_llm_agent(
     config: WorkspaceConfig,
     tool_registry: ToolRegistry,
     *,
+    workspace_id: str | None = None,
+    allow_local_dev: bool = False,
+    mcp_secret_provider: SecretProvider | None = None,
     secret_provider: SecretProvider | None = None,
     model_factory: ModelFactory | None = None,
 ) -> LlmAgent:
     """Instantiate a single LlmAgent from AgentDef without per-agent callback clutter."""
-    servers = {server.id: server for server in config.mcp_servers}
-    for connector_id in agent_def.mcp_server_ids:
-        server = servers.get(connector_id)
-        if server is None or not server.enabled:
-            raise ValueError(f"MCP server {connector_id} is missing or disabled")
-        if secret_provider is None or isinstance(secret_provider, EnvSecretProvider):
-            if not server.auth_secret_ref.startswith("MCP_SECRET_"):
-                raise ValueError("MCP environment references must start with MCP_SECRET_")
-
     skill_map = {s.id: s for s in config.skills}
     resolved_skills: list[SkillDef] = []
     for skill_id in agent_def.skill_ids:
@@ -67,6 +64,37 @@ def build_llm_agent(
         resolved_skills.append(skill_map[skill_id])
 
     tools: list[object] = list(tool_registry.resolve_many(agent_def.tool_ids))
+    servers = {server.id: server for server in config.mcp_servers}
+    for connector_id in agent_def.mcp_server_ids:
+        server = servers.get(connector_id)
+        if server is None or not server.enabled:
+            raise ValueError(f"MCP server {connector_id} is missing or disabled")
+        valid, reason = validate_mcp_endpoint(server.endpoint_url, allow_local_dev=allow_local_dev)
+        if not valid:
+            raise ValueError(reason)
+        if not server.allowed_tools:
+            continue  # ADK interprets an empty filter as allow-all.
+        if not workspace_id:
+            raise ValueError("Workspace ID is required for MCP")
+        provider = mcp_secret_provider or secret_provider or EnvSecretProvider()
+        ref = server.auth_secret_ref
+        if isinstance(provider, EnvSecretProvider):
+            parts = ref.split("__")
+            if len(parts) != 3 or parts[:2] != ["MCP_SECRET", workspace_id] or not re.fullmatch(r"[A-Za-z0-9_]+", parts[2]):
+                raise ValueError("Expected MCP_SECRET__<workspace-id>__<name> for this workspace")
+        try:
+            scoped = getattr(provider, "resolve_for_mcp", None)
+            token = scoped(workspace_id, server.endpoint_url, ref) if scoped else provider.resolve(ref)
+            if not token or not token.strip() or any(c in token for c in "\r\n"):
+                raise SecretNotFoundError(ref)
+        except SecretNotFoundError:
+            raise SecretNotFoundError(ref) from None
+        except Exception:
+            raise ValueError("MCP credential resolution failed") from None
+        params = SseConnectionParams if server.transport == "sse" else StreamableHTTPConnectionParams
+        tools.append(McpToolset(connection_params=params(url=server.endpoint_url),
+                               header_provider=lambda _ctx, value=token: {"Authorization": f"Bearer {value}"},
+                               tool_filter=list(server.allowed_tools)))
     skill_toolset = build_skill_toolset(resolved_skills)
     if skill_toolset is not None:
         tools.append(skill_toolset)
@@ -105,6 +133,7 @@ def build_llm_agent(
     def build_child(child_id: str) -> LlmAgent:
         return build_llm_agent(
             definitions[child_id], config, tool_registry,
+            workspace_id=workspace_id, allow_local_dev=allow_local_dev, mcp_secret_provider=mcp_secret_provider,
             secret_provider=secret_provider, model_factory=model_factory,
         )
 

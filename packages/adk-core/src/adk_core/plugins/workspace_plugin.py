@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from google.adk.agents import LlmAgent
+from google.adk.tools.mcp_tool import McpToolset
 from google.adk.tools.skill_toolset import SkillToolset
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
@@ -33,6 +34,9 @@ class AgentToolPolicy:
     @classmethod
     def from_agent(cls, agent: LlmAgent, roles: list[str]) -> AgentToolPolicy:
         names = {tool.name for tool in agent.tools if isinstance(tool, BaseTool)}
+        for toolset in agent.tools:
+            if isinstance(toolset, McpToolset) and isinstance(toolset.tool_filter, list):
+                names.update(toolset.tool_filter)
         if agent.sub_agents:
             names.add("transfer_to_agent")
         return cls(frozenset(names), frozenset(roles), tuple(
