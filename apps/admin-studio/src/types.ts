@@ -37,15 +37,48 @@ export interface AgentDef {
   afterAgentCallbacks: CallbackRef[];
 }
 
+export const DEFAULT_ROUTE = '__DEFAULT__';
+
+export interface NodeRetryConfig {
+  maxAttempts?: number | null;
+  initialDelay?: number | null;
+  maxDelay?: number | null;
+  backoffFactor?: number | null;
+  jitter?: number | null;
+}
+
+export interface RouterRule {
+  source: 'last_output' | 'state';
+  path?: string | null;
+  operator: 'eq' | 'neq' | 'contains' | 'in' | 'exists';
+  value?: unknown;
+  route: string;
+  normalize?: 'trim_upper' | null;
+}
+
+export type WorkflowNodeDef = {
+  id: string;
+  retryConfig?: NodeRetryConfig | null;
+} & (
+  | { type: 'agent'; agentId: string }
+  | { type: 'router'; rules: RouterRule[]; defaultRoute: typeof DEFAULT_ROUTE; maxIterations?: number | null; exitRoute?: string | null }
+  | { type: 'tool'; toolId: string; toolArgs?: Record<string, unknown>; outputKey?: string | null }
+  | { type: 'join' }
+);
+
+export interface WorkflowEdgeDef {
+  source: string;
+  target: string;
+  route?: string | null;
+}
+
 export interface WorkflowDef {
   id: string;
   name: string;
-  mode: 'single_agent' | 'routing_graph';
-  entryAgentId: string;
-  classifierAgentId?: string;
-  routes: Record<string, string>;
-  defaultAgentId?: string;
+  nodes: WorkflowNodeDef[];
+  edges: WorkflowEdgeDef[];
 }
+
 
 export interface ModelConfig {
   model: string;
@@ -56,6 +89,7 @@ export interface ModelConfig {
 }
 
 export interface WorkspaceConfig {
+  schemaVersion: 2;
   modelConfig: ModelConfig;
   systemRules: string;
   guardrails: {

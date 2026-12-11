@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from copy import deepcopy
+from typing import Any
+
 from google.adk.agents import BaseAgent, LlmAgent
+from google.adk.agents.context import Context
 from google.adk.agents.context_cache_config import ContextCacheConfig
 from google.adk.apps import App
 from google.adk.events import Event, EventActions
-from google.adk.workflow import START, Workflow, node
+from google.adk.tools import BaseTool
+from google.adk.workflow import DEFAULT_ROUTE, START, BaseNode, Edge, JoinNode, RetryConfig, Workflow, node
 
 from adk_core.factory.agent_factory import ModelFactory, build_llm_agent
 from adk_core.plugins.workspace_plugin import AgentToolPolicy, WorkspaceCorePlugin
 from adk_core.registry.tool_registry import ToolRegistry
-from adk_core.schemas.workspace import WorkspaceConfig
+from adk_core.schemas.workspace import (
+    AgentNodeDef, JoinNodeDef, RouterNodeDef, RouterRule, ToolNodeDef, WorkspaceConfig,
+)
 from adk_core.services.secrets import SecretProvider
 
 
@@ -26,7 +34,11 @@ def build_root_runnable(
     model_factory: ModelFactory | None = None,
 ) -> BaseAgent | Workflow:
     """Compile agents and workflow definition into an executable ADK root node."""
-    return _compile_root(config, _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev))
+    root, _, _ = _compile_workspace(
+        config, tool_registry, workspace_id, mcp_secret_provider,
+        allow_local_dev, secret_provider, model_factory,
+    )
+    return root
 
 
 def _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev) -> dict[str, LlmAgent]:
@@ -39,48 +51,147 @@ def _build_agents(config, tool_registry, secret_provider, model_factory, workspa
         for agent_def in config.agents
     }
 
-def _compile_root(config: WorkspaceConfig, agent_map: dict[str, LlmAgent]) -> BaseAgent | Workflow:
-    wf = config.workflow
-    if wf.mode == "single_agent":
-        if wf.entry_agent_id not in agent_map:
-            raise ValueError(f'Workflow entryAgentId "{wf.entry_agent_id}" không tồn tại.')
-        return agent_map[wf.entry_agent_id]
+_MISSING = object()
 
-    classifier_id = wf.classifier_agent_id or wf.entry_agent_id
-    if classifier_id not in agent_map:
-        raise ValueError(f'Workflow classifierAgentId "{classifier_id}" không tồn tại.')
-    classifier_agent = agent_map[classifier_id]
 
-    if not wf.routes:
-        raise ValueError("Workflow chế độ routing_graph phải khai báo ít nhất 1 route.")
+def _lookup(value: Any, path: str | None) -> Any:
+    if path is None:
+        return value
+    for key in path.split("."):
+        if isinstance(value, Mapping):
+            value = value.get(key, _MISSING)
+        else:
+            return _MISSING
+    return value
 
-    route_targets: dict[str, LlmAgent] = {}
-    for route_key, target_id in wf.routes.items():
-        if target_id not in agent_map:
-            raise ValueError(f'Route "{route_key}" trỏ tới agent "{target_id}" không tồn tại.')
-        route_targets[route_key.strip().upper()] = agent_map[target_id]
 
-    default_target_id = wf.default_agent_id or next(iter(wf.routes.values()))
-    if default_target_id not in agent_map:
-        raise ValueError(f'Workflow defaultAgentId "{default_target_id}" không tồn tại.')
-    default_key = next(
-        (k.strip().upper() for k, v in wf.routes.items() if v == default_target_id),
-        next(iter(route_targets.keys())),
-    )
+def _matches(rule: RouterRule, source: Any) -> bool:
+    value = _lookup(source, rule.path)
+    if rule.operator == "exists":
+        return value is not _MISSING
+    if value is _MISSING:
+        return False
+    if rule.normalize == "trim_upper":
+        if not isinstance(value, str):
+            return False
+        value = value.strip().upper()
+    if rule.operator == "eq":
+        return value == rule.value
+    if rule.operator == "neq":
+        return value != rule.value
+    container, member = (value, rule.value) if rule.operator == "contains" else (rule.value, value)
+    if not isinstance(container, (str, list, Mapping)):
+        return False
+    try:
+        return member in container
+    except TypeError:
+        return False
 
-    @node(name="intent_router")
-    def intent_router(intent_label: str = "") -> Event:
-        normalized = (intent_label or "").strip().upper()
-        selected = normalized if normalized in route_targets else default_key
-        return Event(author="intent_router", actions=EventActions(route=selected))
 
-    return Workflow(
-        name=wf.name,
-        edges=[
-            (START, classifier_agent, intent_router),
-            (intent_router, route_targets),
-        ],
-    )
+def _router_node(item: RouterNodeDef, name: str, retry: RetryConfig | None) -> BaseNode:
+    @node(name=name, retry_config=retry)
+    def route(ctx: Context, node_input: Any = None) -> Event:
+        delta = {}
+        selected = next(
+            (rule.route for rule in item.rules if _matches(
+                rule, ctx.state.to_dict() if rule.source == "state" else node_input,
+            )),
+            DEFAULT_ROUTE,
+        )
+        if item.max_iterations is not None:
+            key = f"temp:loop_count:{item.id}"
+            count = ctx.state.get(key, 0)
+            if count >= item.max_iterations:
+                selected = item.exit_route
+            else:
+                count += 1
+            delta[key] = count
+        return Event(actions=EventActions(route=selected, state_delta=delta))
+
+    return route
+
+
+def _tool_node(item: ToolNodeDef, name: str, registry: ToolRegistry, retry: RetryConfig | None) -> BaseNode:
+    tool = registry.get(item.tool_id)
+
+    @node(name=name, retry_config=retry)
+    async def run_tool(ctx: Context) -> Event:
+        # No model-controlled arguments: this is a deterministic registry call.
+        args = deepcopy(item.tool_args)
+        plugins = ctx.get_invocation_context().plugin_manager
+        output = await plugins.run_before_tool_callback(tool=tool, tool_args=args, tool_context=ctx)
+        if output is None:
+            try:
+                output = await tool.run_async(args=args, tool_context=ctx)
+            except Exception as exc:
+                output = await plugins.run_on_tool_error_callback(tool=tool, tool_args=args, tool_context=ctx, error=exc)
+                if output is None:
+                    raise
+            altered = await plugins.run_after_tool_callback(tool=tool, tool_args=args, tool_context=ctx, result=output)
+            if altered is not None:
+                output = altered
+        delta = {item.output_key: output} if item.output_key is not None else {}
+        return Event(output=output, actions=EventActions(state_delta=delta))
+
+    return run_tool
+
+
+def _compile_root(config: WorkspaceConfig, agents: dict[str, LlmAgent], registry: ToolRegistry,
+                  policies: dict[str, AgentToolPolicy], tool_nodes: dict[str, BaseTool]) -> BaseAgent | Workflow:
+    workflow = config.workflow
+    if len(workflow.nodes) == 1 and len(workflow.edges) == 1:
+        only = workflow.nodes[0]
+        if isinstance(only, AgentNodeDef) and only.retry_config is None:
+            # Keep the native chat root, including legacy history and transfers.
+            return agents[only.agent_id]
+
+    compiled: dict[str, BaseNode] = {"START": START}
+    reserved_names = {workflow.name, START.name}
+    agent_names = set(policies)
+    used_names = set(reserved_names)
+    for item in workflow.nodes:
+        agent = agents[item.agent_id] if isinstance(item, AgentNodeDef) else None
+        if agent is not None and agent.name not in used_names:
+            name = agent.name
+        else:
+            name = item.id
+            while name in used_names or name in agent_names:
+                name = f"graph_{name}"
+        used_names.add(name)
+        retry = RetryConfig(**item.retry_config.model_dump()) if item.retry_config else None
+        if agent is not None:
+            compiled[item.id] = node(agent, name=name, retry_config=retry)
+            policies[name] = policies[agent.name]
+        elif isinstance(item, RouterNodeDef):
+            compiled[item.id] = _router_node(item, name, retry)
+        elif isinstance(item, ToolNodeDef):
+            compiled[item.id] = _tool_node(item, name, registry, retry)
+            tool_nodes[name] = registry.get(item.tool_id)
+        elif isinstance(item, JoinNodeDef):
+            compiled[item.id] = JoinNode(name=name, retry_config=retry)
+
+    routers = {item.id for item in workflow.nodes if isinstance(item, RouterNodeDef)}
+    return Workflow(name=workflow.name, edges=[
+        Edge(from_node=compiled[edge.source], to_node=compiled[edge.target],
+             route=(edge.route or DEFAULT_ROUTE) if edge.source in routers else None)
+        for edge in workflow.edges
+    ])
+
+
+def _compile_workspace(config, tool_registry, workspace_id, mcp_secret_provider,
+                       allow_local_dev, secret_provider, model_factory):
+    config.validate_workflow()
+    agents = _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev)
+    policies = {}
+    for definition in config.agents:
+        agent = agents[definition.id]
+        if agent.name in policies:
+            raise ValueError("Agent names must be unique within a workspace.")
+        policies[agent.name] = AgentToolPolicy.from_agent(agent, definition.allowed_roles)
+
+    tool_nodes: dict[str, BaseTool] = {}
+    root_node = _compile_root(config, agents, tool_registry, policies, tool_nodes)
+    return root_node, policies, tool_nodes
 
 
 def build_workspace_app(
@@ -94,20 +205,16 @@ def build_workspace_app(
     model_factory: ModelFactory | None = None,
 ) -> App:
     """Wrap compiled root runnable in an ADK App with WorkspaceCorePlugin & optional ContextCacheConfig."""
-    agents = _build_agents(config, tool_registry, secret_provider, model_factory, workspace_id, mcp_secret_provider, allow_local_dev)
-    root_node = _compile_root(config, agents)
-    policies = {}
-    for definition in config.agents:
-        agent = agents[definition.id]
-        if agent.name in policies:
-            raise ValueError("Agent names must be unique within a workspace.")
-        policies[agent.name] = AgentToolPolicy.from_agent(agent, definition.allowed_roles)
-
+    root_node, policies, tool_nodes = _compile_workspace(
+        config, tool_registry, workspace_id, mcp_secret_provider,
+        allow_local_dev, secret_provider, model_factory,
+    )
     plugin = WorkspaceCorePlugin(
         workspace_id=workspace_id,
         guardrails=config.guardrails,
         auto_save_memory=True,
         agent_policies=policies,
+        workflow_tools=tool_nodes,
     )
 
     context_cache = (

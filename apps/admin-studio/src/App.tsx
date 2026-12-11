@@ -691,75 +691,30 @@ export function App() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <section className="card">
                     <h3 style={{ margin: 0 }}>Cấu hình Workflow Điều phối (ADK 2.0)</h3>
-                    <div className="row">
+                    {draft.workflow.nodes.length === 1 && draft.workflow.nodes[0].type === 'agent' ? (
                       <div className="field">
-                        <label>Chế độ chạy</label>
+                        <label htmlFor="workflow-entry">Entry Agent</label>
                         <select
-                          value={draft.workflow.mode}
-                          onChange={(e) =>
+                          id="workflow-entry"
+                          value={draft.workflow.nodes[0].agentId}
+                          onChange={(e) => {
+                            const agentId = e.target.value;
                             setDraft({
                               ...draft,
                               workflow: {
                                 ...draft.workflow,
-                                mode: e.target.value as 'single_agent' | 'routing_graph',
+                                nodes: draft.workflow.nodes.map((item) => item.type === 'agent' ? { ...item, agentId } : item),
                               },
-                            })
-                          }
-                        >
-                          <option value="single_agent">Single Agent</option>
-                          <option value="routing_graph">ADK 2.0 Routing Graph</option>
-                        </select>
-                      </div>
-                      <div className="field">
-                        <label>
-                          {draft.workflow.mode === 'single_agent'
-                            ? 'Entry Agent'
-                            : 'Classifier Agent (Node đầu tiên)'}
-                        </label>
-                        <select
-                          value={
-                            draft.workflow.mode === 'single_agent'
-                              ? draft.workflow.entryAgentId
-                              : draft.workflow.classifierAgentId || draft.workflow.entryAgentId
-                          }
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              workflow: {
-                                ...draft.workflow,
-                                entryAgentId: e.target.value,
-                                classifierAgentId: e.target.value,
-                              },
-                            })
-                          }
+                            });
+                          }}
                         >
                           {draft.agents.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.name} ({a.id})
-                            </option>
+                            <option key={a.id} value={a.id}>{a.name} ({a.id})</option>
                           ))}
                         </select>
                       </div>
-                    </div>
-
-                    {draft.workflow.mode === 'routing_graph' && (
-                      <div className="field">
-                        <label>Bảng Route JSON (ví dụ: {`{"DATA": "agent_2", "FAQ": "agent_3"}`})</label>
-                        <textarea
-                          value={JSON.stringify(draft.workflow.routes, null, 2)}
-                          onChange={(e) => {
-                            try {
-                              const parsed = JSON.parse(e.target.value) as Record<string, string>;
-                              setDraft({
-                                ...draft,
-                                workflow: { ...draft.workflow, routes: parsed },
-                              });
-                            } catch {
-                              // Giữ nguyên khi đang gõ dở JSON
-                            }
-                          }}
-                        />
-                      </div>
+                    ) : (
+                      <pre aria-label="Workflow JSON">{JSON.stringify(draft.workflow, null, 2)}</pre>
                     )}
                   </section>
 

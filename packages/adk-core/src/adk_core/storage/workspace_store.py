@@ -30,6 +30,7 @@ class WorkspaceStore(Protocol):
 def create_default_workspace_config(name: str = "Trợ lý Mặc định") -> WorkspaceConfig:
     return WorkspaceConfig.model_validate(
         {
+            "schemaVersion": 2,
             "modelConfig": {
                 "model": "gemini-flash-latest",
                 "temperature": 0.3,
@@ -80,9 +81,8 @@ def create_default_workspace_config(name: str = "Trợ lý Mặc định") -> Wo
             "workflow": {
                 "id": "default_wf",
                 "name": "default_workflow",
-                "mode": "single_agent",
-                "entryAgentId": "main_assistant",
-                "routes": {},
+                "nodes": [{"id": "entry", "type": "agent", "agentId": "main_assistant"}],
+                "edges": [{"source": "START", "target": "entry"}],
             },
         }
     )

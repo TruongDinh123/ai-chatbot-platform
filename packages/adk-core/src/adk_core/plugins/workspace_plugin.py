@@ -62,12 +62,14 @@ class WorkspaceCorePlugin(BasePlugin):
         *,
         auto_save_memory: bool = True,
         agent_policies: dict[str, AgentToolPolicy] | None = None,
+        workflow_tools: dict[str, BaseTool] | None = None,
     ) -> None:
         super().__init__(name=f"workspace_core_{workspace_id}")
         self.workspace_id = workspace_id
         self.guardrails = guardrails
         self.auto_save_memory = auto_save_memory
         self.agent_policies = dict(agent_policies or {})
+        self.workflow_tools = dict(workflow_tools or {})
 
     async def before_model_callback(
         self,
@@ -135,6 +137,7 @@ class WorkspaceCorePlugin(BasePlugin):
     ) -> dict[str, Any] | None:
         """Deny unknown callers, unassigned tools, and roles outside the policy."""
         agent = getattr(tool_context, "agent_name", None)
+        node_name = getattr(getattr(tool_context, "node", None), "name", None)
         roles: list[str] = []
         reason = None
         try:
@@ -142,7 +145,13 @@ class WorkspaceCorePlugin(BasePlugin):
             if isinstance(raw_roles, list) and all(isinstance(r, str) for r in raw_roles):
                 roles = raw_roles
             policy = self.agent_policies.get(agent)
-            if policy is None:
+            if node_name in self.workflow_tools:
+                # Static Workflow Nodes get precisely one registry binding;
+                # model calls must still pass their own Agent policy below.
+                agent = node_name
+                if self.workflow_tools[node_name] is not tool:
+                    reason = "tool_not_allowed"
+            elif policy is None:
                 reason = "unknown_agent"
             elif policy.roles and policy.roles.isdisjoint(roles):
                 reason = "role_not_allowed"

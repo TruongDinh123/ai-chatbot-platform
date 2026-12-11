@@ -1,11 +1,11 @@
-﻿// @vitest-environment jsdom
+// @vitest-environment jsdom
 import { expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
 test('saves both child relations and session key, then displays a cycle rejection', async () => {
-  const draft = {agents: ['parent','delegate','worker'].map(id => ({id,name:id,model:'m',description:id,instruction:id,toolIds:[],skillIds:[],memoryMode:'none',afterAgentCallbacks:[]})), modelConfig:{model:'m',temperature:0.3,maxOutputTokens:1024,contextCacheTtlSeconds:7200},systemRules:'',guardrails:{bannedPatterns:[]},workflow:{mode:'single_agent',entryAgentId:'parent',routes:{}},skills:[],mcpServers:[]};
+  const draft = {schemaVersion:2,agents: ['parent','delegate','worker'].map(id => ({id,name:id,model:'m',description:id,instruction:id,toolIds:[],skillIds:[],memoryMode:'none',afterAgentCallbacks:[]})), modelConfig:{model:'m',temperature:0.3,maxOutputTokens:1024,contextCacheTtlSeconds:7200},systemRules:'',guardrails:{bannedPatterns:[]},workflow:{id:'flow',name:'flow',nodes:[{id:'entry',type:'agent',agentId:'parent'}],edges:[{source:'START',target:'entry'}]},skills:[],mcpServers:[]};
   const workspace = {id:'alpha',name:'Alpha',corsOrigins:[],draft,published:draft};
   const saved = vi.fn();
   vi.stubGlobal('fetch', async (path:string, options?:RequestInit) => {
