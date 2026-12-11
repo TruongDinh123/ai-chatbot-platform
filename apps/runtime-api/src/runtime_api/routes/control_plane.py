@@ -59,6 +59,7 @@ def create_control_plane_router(
             data = WorkspaceCreateInput.model_validate(payload)
             if data.config is not None:
                 validate_endpoints(data.config)
+                runtime_manager.compile_app(data.id, data.config)
             created = await store.create(data)
             return {"workspace": created.model_dump(by_alias=True)}
         except ValidationError as exc:
@@ -97,13 +98,15 @@ def create_control_plane_router(
 
     @router.post("/workspaces/{workspace_id}/publish")
     async def publish_workspace(workspace_id: str) -> dict[str, object]:
-        existing = await store.get_by_id(workspace_id)
-        if not existing:
-            raise HTTPException(status_code=404, detail=f'Không tìm thấy workspace "{workspace_id}".')
         try:
+            existing = await store.get_by_id(workspace_id)
+            if not existing:
+                raise HTTPException(status_code=404, detail=f'Không tìm thấy workspace "{workspace_id}".')
             validate_endpoints(existing.draft)
             runtime_manager.compile_app(workspace_id, existing.draft)
             published = await store.publish(workspace_id)
+        except ValidationError as exc:
+            raise HTTPException(status_code=400, detail=exc.errors(include_context=False, include_input=False)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 

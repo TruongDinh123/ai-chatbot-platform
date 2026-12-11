@@ -98,17 +98,79 @@ class AgentDef(CamelModel):
         return value
 
 
+class NodeRetryConfig(CamelModel):
+    max_attempts: int | None = Field(default=None, ge=1)
+    initial_delay: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    max_delay: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    backoff_factor: float | None = Field(default=None, ge=1, allow_inf_nan=False)
+    jitter: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+
+DEFAULT_ROUTE = "__DEFAULT__"
+
+
+class RouterRule(CamelModel):
+    source: Literal["last_output", "state"]
+    path: str | None = None
+    operator: Literal["eq", "neq", "contains", "in", "exists"]
+    value: Any = None
+    route: str = Field(min_length=1)
+    normalize: Literal["trim_upper"] | None = None
+
+
+class WorkflowNodeDef(CamelModel):
+    id: str = Field(min_length=1, pattern=r"^[a-zA-Z0-9_-]+$")
+    type: Literal["agent", "router", "tool", "join"]
+    retry_config: NodeRetryConfig | None = None
+
+
+class AgentNodeDef(WorkflowNodeDef):
+    type: Literal["agent"]
+    agent_id: str = Field(min_length=1)
+
+
+class RouterNodeDef(WorkflowNodeDef):
+    type: Literal["router"]
+    rules: list[RouterRule] = Field(default_factory=list)
+    default_route: Literal["__DEFAULT__"] = DEFAULT_ROUTE
+    max_iterations: int | None = Field(default=None, ge=1)
+    exit_route: str | None = Field(default=None, min_length=1)
+
+    @model_validator(mode="after")
+    def validate_loop_bound(self) -> RouterNodeDef:
+        if self.exit_route is not None and self.max_iterations is None:
+            self.max_iterations = 5
+        if self.max_iterations is not None and self.exit_route is None:
+            raise ValueError("A bounded router requires exitRoute")
+        return self
+
+
+class ToolNodeDef(WorkflowNodeDef):
+    type: Literal["tool"]
+    tool_id: str = Field(min_length=1)
+    tool_args: dict[str, Any] = Field(default_factory=dict)
+    output_key: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9_-]+$")
+
+
+class JoinNodeDef(WorkflowNodeDef):
+    type: Literal["join"]
+
+
+class WorkflowEdgeDef(CamelModel):
+    source: str = Field(min_length=1)
+    target: str = Field(min_length=1)
+    route: str | None = Field(default=None, min_length=1)
+
+
 class WorkflowDef(CamelModel):
     id: str = Field(min_length=1)
     name: str = Field(min_length=1, pattern=r"^[a-zA-Z0-9_-]+$")
-    mode: Literal["single_agent", "routing_graph"] = "single_agent"
-    entry_agent_id: str = Field(min_length=1)
-    classifier_agent_id: str | None = None
-    routes: dict[str, str] = Field(default_factory=dict)
-    default_agent_id: str | None = None
+    nodes: list[Annotated[AgentNodeDef | RouterNodeDef | ToolNodeDef | JoinNodeDef, Field(discriminator="type")]] = Field(min_length=1)
+    edges: list[WorkflowEdgeDef] = Field(min_length=1)
 
 
 class WorkspaceConfig(CamelModel):
+    schema_version: Literal[2] = 2
     model_config_obj: ModelConfig = Field(default_factory=ModelConfig, alias="modelConfig")
     system_rules: str = ""
     guardrails: GuardrailConfig = Field(default_factory=GuardrailConfig)
@@ -116,6 +178,32 @@ class WorkspaceConfig(CamelModel):
     mcp_servers: list[McpServerRef] = Field(default_factory=list)
     agents: list[AgentDef] = Field(min_length=1)
     workflow: WorkflowDef
+
+    @model_validator(mode="before")
+    @classmethod
+    def upgrade_legacy_workflow(cls, value: Any) -> Any:
+        if not isinstance(value, dict):
+            return value
+        version = value.get("schemaVersion", value.get("schema_version"))
+        workflow = value.get("workflow")
+        if version not in (None, 1) or not isinstance(workflow, dict) or "nodes" in workflow or "edges" in workflow:
+            return value
+        from adk_core.schemas.workflow_v1 import upgrade_workflow
+
+        return {**value, "schemaVersion": 2, "workflow": upgrade_workflow(workflow)}
+
+    @model_validator(mode="after")
+    def validate_workflow(self) -> WorkspaceConfig:
+        from adk_core.schemas.workflow_graph import validate_graph
+
+        ids = {agent.id for agent in self.agents}
+        if len(ids) != len(self.agents):
+            raise ValueError("Duplicate agent ID")
+        for item in self.workflow.nodes:
+            if isinstance(item, AgentNodeDef) and item.agent_id not in ids:
+                raise ValueError(f"Workflow node {item.id} references unknown agent {item.agent_id}")
+        validate_graph(self.workflow)
+        return self
 
     @model_validator(mode="after")
     def validate_connector_bindings(self) -> WorkspaceConfig:
