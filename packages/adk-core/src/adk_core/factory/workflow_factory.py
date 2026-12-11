@@ -8,16 +8,26 @@ from google.adk.apps import App
 from google.adk.events import Event, EventActions
 from google.adk.workflow import START, Workflow, node
 
-from adk_core.factory.agent_factory import build_llm_agent
+from adk_core.factory.agent_factory import ModelFactory, build_llm_agent
 from adk_core.plugins.workspace_plugin import WorkspaceCorePlugin
 from adk_core.registry.tool_registry import ToolRegistry
 from adk_core.schemas.workspace import WorkspaceConfig
+from adk_core.services.secrets import SecretProvider
 
 
-def build_root_runnable(config: WorkspaceConfig, tool_registry: ToolRegistry) -> BaseAgent | Workflow:
+def build_root_runnable(
+    config: WorkspaceConfig,
+    tool_registry: ToolRegistry,
+    *,
+    secret_provider: SecretProvider | None = None,
+    model_factory: ModelFactory | None = None,
+) -> BaseAgent | Workflow:
     """Compile agents and workflow definition into an executable ADK root node."""
     agent_map: dict[str, LlmAgent] = {
-        agent_def.id: build_llm_agent(agent_def, config, tool_registry)
+        agent_def.id: build_llm_agent(
+            agent_def, config, tool_registry,
+            secret_provider=secret_provider, model_factory=model_factory,
+        )
         for agent_def in config.agents
     }
 
@@ -68,9 +78,14 @@ def build_workspace_app(
     workspace_id: str,
     config: WorkspaceConfig,
     tool_registry: ToolRegistry,
+    *,
+    secret_provider: SecretProvider | None = None,
+    model_factory: ModelFactory | None = None,
 ) -> App:
     """Wrap compiled root runnable in an ADK App with WorkspaceCorePlugin & optional ContextCacheConfig."""
-    root_node = build_root_runnable(config, tool_registry)
+    root_node = build_root_runnable(
+        config, tool_registry, secret_provider=secret_provider, model_factory=model_factory,
+    )
 
     allowed_tools: set[str] = set()
     for agent_def in config.agents:

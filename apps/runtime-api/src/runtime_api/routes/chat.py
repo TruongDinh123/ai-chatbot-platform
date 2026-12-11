@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from adk_core import WorkspaceRuntimeManager
+from adk_core import SecretNotFoundError, WorkspaceRuntimeManager
 
 
 class ChatRequestBody(BaseModel):
@@ -36,7 +36,13 @@ def create_chat_router(runtime_manager: WorkspaceRuntimeManager) -> APIRouter:
         wants_stream = stream == 1 or "text/event-stream" in accept
 
         has_key = bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
-        if not has_key:
+        requires_global_key = False
+        if not has_key and runtime_manager.model_factory is None:
+            workspace = await runtime_manager.store.get_by_id(workspace_id)
+            if workspace is not None:
+                config = workspace.draft if body.use_draft else workspace.published
+                requires_global_key = config.model_config_obj.llm_secret_ref is None
+        if requires_global_key:
             msg = "Chưa cấu hình GEMINI_API_KEY trong biến môi trường của runtime-api."
             if wants_stream:
                 async def missing_key_sse():
@@ -57,6 +63,10 @@ def create_chat_router(runtime_manager: WorkspaceRuntimeManager) -> APIRouter:
                         use_draft=body.use_draft,
                     ):
                         yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+                except SecretNotFoundError as exc:
+                    error = {"type": "error", "code": "secret_not_found", "message": str(exc)}
+                    yield f"data: {json.dumps(error, ensure_ascii=False)}\n\n"
+                    yield 'data: {"type": "done"}\n\n'
                 except ValueError as exc:
                     yield f"data: {json.dumps({'type': 'error', 'message': str(exc)}, ensure_ascii=False)}\n\n"
 
@@ -85,6 +95,8 @@ def create_chat_router(runtime_manager: WorkspaceRuntimeManager) -> APIRouter:
                     guardrail_reason = str(ev.get("reason", ""))
                 elif ev.get("type") == "error":
                     stream_error = str(ev.get("message", ""))
+        except SecretNotFoundError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 

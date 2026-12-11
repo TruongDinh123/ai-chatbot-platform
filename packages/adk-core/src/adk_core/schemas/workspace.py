@@ -27,6 +27,7 @@ class ModelConfig(CamelModel):
     max_output_tokens: int = Field(default=2048, ge=128, le=8192)
     context_cache_ttl_seconds: int = Field(default=7200, ge=300, le=86400)
     enable_context_cache: bool = False
+    llm_secret_ref: str | None = None
 
     @field_validator("model")
     @classmethod

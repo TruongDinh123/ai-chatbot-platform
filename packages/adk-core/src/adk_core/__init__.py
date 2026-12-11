@@ -1,6 +1,6 @@
 """Public exports for adk_core."""
 
-from adk_core.factory.agent_factory import build_llm_agent, build_skill_toolset
+from adk_core.factory.agent_factory import ModelFactory, build_llm_agent, build_skill_toolset
 from adk_core.factory.workflow_factory import build_root_runnable, build_workspace_app
 from adk_core.guardrails.guardrails import (
     GuardrailResult,
@@ -25,6 +25,7 @@ from adk_core.schemas.workspace import (
     WorkspaceRecord,
 )
 from adk_core.services.adk_services import create_memory_service, create_session_service
+from adk_core.services.secrets import EnvSecretProvider, SecretNotFoundError, SecretProvider
 from adk_core.storage.workspace_store import (
     JsonFileWorkspaceStore,
     WorkspaceStore,
@@ -35,12 +36,16 @@ __all__ = [
     "ALLOWED_MODELS",
     "AgentDef",
     "CallbackRef",
+    "EnvSecretProvider",
     "GuardrailConfig",
     "GuardrailResult",
     "JsonFileWorkspaceStore",
     "McpServerRef",
     "ModelConfig",
+    "ModelFactory",
     "RunnerRegistry",
+    "SecretNotFoundError",
+    "SecretProvider",
     "SkillDef",
     "SkillReference",
     "ToolRegistry",

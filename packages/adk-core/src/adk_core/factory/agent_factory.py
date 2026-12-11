@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from google.adk.agents import LlmAgent
+from google.adk.models.base_llm import BaseLlm
+from google.adk.models.google_llm import Gemini
 from google.adk.skills import models as skill_models
 from google.adk.tools import load_memory, preload_memory
 from google.adk.tools.skill_toolset import SkillToolset
@@ -10,6 +14,10 @@ from google.genai import types
 
 from adk_core.registry.tool_registry import ToolRegistry
 from adk_core.schemas.workspace import AgentDef, SkillDef, WorkspaceConfig
+from adk_core.services.secrets import EnvSecretProvider, SecretNotFoundError, SecretProvider
+
+# Receives the agent's configured model name and the resolved key (None for legacy configs).
+ModelFactory = Callable[[str, str | None], BaseLlm]
 
 
 def build_skill_toolset(skills: list[SkillDef]) -> SkillToolset | None:
@@ -36,6 +44,9 @@ def build_llm_agent(
     agent_def: AgentDef,
     config: WorkspaceConfig,
     tool_registry: ToolRegistry,
+    *,
+    secret_provider: SecretProvider | None = None,
+    model_factory: ModelFactory | None = None,
 ) -> LlmAgent:
     """Instantiate a single LlmAgent from AgentDef without per-agent callback clutter."""
     skill_map = {s.id: s for s in config.skills}
@@ -58,9 +69,30 @@ def build_llm_agent(
     system_rules = config.system_rules.strip()
     instruction = f"{system_rules}\n\n{agent_def.instruction}" if system_rules else agent_def.instruction
 
+    reference = config.model_config_obj.llm_secret_ref
+    api_key = None
+    if reference is not None:
+        provider = secret_provider if secret_provider is not None else EnvSecretProvider()
+        try:
+            api_key = provider.resolve(reference)
+        except SecretNotFoundError:
+            raise SecretNotFoundError(reference) from None
+        except Exception:
+            raise ValueError("Could not resolve the workspace model Secret Reference.") from None
+
+    model: str | BaseLlm = agent_def.model
+    try:
+        if model_factory is not None:
+            model = model_factory(agent_def.model, api_key)
+        elif api_key is not None:
+            model = Gemini(model=agent_def.model, client_kwargs={"api_key": api_key})
+    except Exception:
+        # Model constructors may include credential-bearing arguments in their errors.
+        raise ValueError("Could not initialize the workspace model.") from None
+
     return LlmAgent(
         name=agent_def.name,
-        model=agent_def.model,
+        model=model,
         description=agent_def.description,
         instruction=instruction,
         tools=tools,

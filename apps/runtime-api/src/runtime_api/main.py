@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from adk_core import (
     JsonFileWorkspaceStore,
+    ModelFactory,
+    SecretProvider,
     ToolRegistry,
     WorkspaceRuntimeManager,
     create_default_tool_registry,
@@ -21,7 +23,12 @@ from runtime_api.routes.control_plane import create_control_plane_router
 load_dotenv()
 
 
-def create_app(data_dir: str | Path | None = None) -> tuple[FastAPI, JsonFileWorkspaceStore, ToolRegistry, WorkspaceRuntimeManager]:
+def create_app(
+    data_dir: str | Path | None = None,
+    *,
+    secret_provider: SecretProvider | None = None,
+    model_factory: ModelFactory | None = None,
+) -> tuple[FastAPI, JsonFileWorkspaceStore, ToolRegistry, WorkspaceRuntimeManager]:
     resolved_dir = Path(data_dir) if data_dir else Path(os.getenv("DATA_DIR", "./data/workspaces")).resolve()
     cors_origins = [
         origin.strip()
@@ -31,7 +38,9 @@ def create_app(data_dir: str | Path | None = None) -> tuple[FastAPI, JsonFileWor
 
     store = JsonFileWorkspaceStore(resolved_dir)
     tool_registry = create_default_tool_registry()
-    runtime_manager = WorkspaceRuntimeManager(store, tool_registry)
+    runtime_manager = WorkspaceRuntimeManager(
+        store, tool_registry, secret_provider=secret_provider, model_factory=model_factory,
+    )
 
     app = FastAPI(title="AI Chatbot Platform Runtime API", version="1.0.0")
     app.add_middleware(
