@@ -42,13 +42,16 @@ export interface WorkflowDef {
   defaultAgentId?: string;
 }
 
+export interface ModelConfig {
+  model: string;
+  temperature: number;
+  maxOutputTokens: number;
+  contextCacheTtlSeconds: number;
+  llmSecretRef?: string | null;
+}
+
 export interface WorkspaceConfig {
-  modelConfig: {
-    model: string;
-    temperature: number;
-    maxOutputTokens: number;
-    contextCacheTtlSeconds: number;
-  };
+  modelConfig: ModelConfig;
   systemRules: string;
   guardrails: {
     enabled: boolean;

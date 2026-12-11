@@ -13,7 +13,6 @@ from adk_core import (
     WorkspaceCreateInput,
     WorkspaceRuntimeManager,
     WorkspaceStore,
-    build_workspace_app,
 )
 from runtime_api.mcp_validator import validate_mcp_endpoint
 
@@ -81,7 +80,7 @@ def create_control_plane_router(
                 raise HTTPException(status_code=400, detail=f'MCP "{mcp.name}": {reason}')
 
         try:
-            build_workspace_app(workspace_id, draft, tool_registry)
+            runtime_manager.compile_app(workspace_id, draft)
             updated = await store.update_draft(workspace_id, draft)
         except ValueError as exc:
             msg = str(exc)
@@ -97,7 +96,7 @@ def create_control_plane_router(
         if not existing:
             raise HTTPException(status_code=404, detail=f'Không tìm thấy workspace "{workspace_id}".')
         try:
-            build_workspace_app(workspace_id, existing.draft, tool_registry)
+            runtime_manager.compile_app(workspace_id, existing.draft)
             published = await store.publish(workspace_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -2,21 +2,27 @@
 
 from __future__ import annotations
 
+import logging
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, AsyncGenerator
 
+from google.adk.apps import App
 from google.adk.memory import BaseMemoryService
 from google.adk.runners import Runner
 from google.adk.sessions import BaseSessionService
 from google.genai import types
 
+from adk_core.factory.agent_factory import ModelFactory
 from adk_core.factory.workflow_factory import build_workspace_app
 from adk_core.guardrails.guardrails import apply_output_guardrail, evaluate_input_guardrail
 from adk_core.registry.tool_registry import ToolRegistry
-from adk_core.schemas.workspace import WorkspaceRecord
+from adk_core.schemas.workspace import WorkspaceConfig, WorkspaceRecord
 from adk_core.services.adk_services import create_memory_service, create_session_service
+from adk_core.services.secrets import EnvSecretProvider, SecretProvider
 from adk_core.storage.workspace_store import WorkspaceStore
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
@@ -62,15 +68,26 @@ class WorkspaceRuntimeManager:
         session_service: BaseSessionService | None = None,
         memory_service: BaseMemoryService | None = None,
         max_cached_runners: int = 128,
+        secret_provider: SecretProvider | None = None,
+        model_factory: ModelFactory | None = None,
     ) -> None:
         self.store = store
         self.tool_registry = tool_registry
+        self.secret_provider = secret_provider if secret_provider is not None else EnvSecretProvider()
+        self.model_factory = model_factory
         self.session_service = session_service or create_session_service()
         self.memory_service = memory_service or create_memory_service()
         self.runner_registry = RunnerRegistry(max_entries=max_cached_runners)
 
     def invalidate(self, workspace_id: str) -> None:
         self.runner_registry.invalidate(workspace_id)
+
+    def compile_app(self, workspace_id: str, config: WorkspaceConfig) -> App:
+        """Compile with the same dependencies for config validation and chat."""
+        return build_workspace_app(
+            workspace_id, config, self.tool_registry,
+            secret_provider=self.secret_provider, model_factory=self.model_factory,
+        )
 
     async def _get_runner_entry(self, workspace_id: str, use_draft: bool = False) -> CachedRunnerEntry:
         workspace = await self.store.get_by_id(workspace_id)
@@ -86,7 +103,7 @@ class WorkspaceRuntimeManager:
             return cached
 
         config = workspace.draft if use_draft else workspace.published
-        app = build_workspace_app(workspace.id, config, self.tool_registry)
+        app = self.compile_app(workspace.id, config)
         runner = Runner(
             app=app,
             session_service=self.session_service,
@@ -169,6 +186,8 @@ class WorkspaceRuntimeManager:
                     "text": safe_text,
                 }
         except Exception as exc:
-            yield {"type": "error", "message": str(exc)}
+            # Provider/SDK exception text can include request credentials.
+            logger.warning("Chat failed for workspace %s (%s)", entry.workspace.id, type(exc).__name__)
+            yield {"type": "error", "message": "Workspace model request failed."}
 
         yield {"type": "done"}
