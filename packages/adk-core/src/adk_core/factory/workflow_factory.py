@@ -9,7 +9,7 @@ from google.adk.events import Event, EventActions
 from google.adk.workflow import START, Workflow, node
 
 from adk_core.factory.agent_factory import ModelFactory, build_llm_agent
-from adk_core.plugins.workspace_plugin import WorkspaceCorePlugin
+from adk_core.plugins.workspace_plugin import AgentToolPolicy, WorkspaceCorePlugin
 from adk_core.registry.tool_registry import ToolRegistry
 from adk_core.schemas.workspace import WorkspaceConfig
 from adk_core.services.secrets import SecretProvider
@@ -23,7 +23,11 @@ def build_root_runnable(
     model_factory: ModelFactory | None = None,
 ) -> BaseAgent | Workflow:
     """Compile agents and workflow definition into an executable ADK root node."""
-    agent_map: dict[str, LlmAgent] = {
+    return _compile_root(config, _build_agents(config, tool_registry, secret_provider, model_factory))
+
+
+def _build_agents(config, tool_registry, secret_provider, model_factory) -> dict[str, LlmAgent]:
+    return {
         agent_def.id: build_llm_agent(
             agent_def, config, tool_registry,
             secret_provider=secret_provider, model_factory=model_factory,
@@ -31,6 +35,7 @@ def build_root_runnable(
         for agent_def in config.agents
     }
 
+def _compile_root(config: WorkspaceConfig, agent_map: dict[str, LlmAgent]) -> BaseAgent | Workflow:
     wf = config.workflow
     if wf.mode == "single_agent":
         if wf.entry_agent_id not in agent_map:
@@ -83,25 +88,20 @@ def build_workspace_app(
     model_factory: ModelFactory | None = None,
 ) -> App:
     """Wrap compiled root runnable in an ADK App with WorkspaceCorePlugin & optional ContextCacheConfig."""
-    root_node = build_root_runnable(
-        config, tool_registry, secret_provider=secret_provider, model_factory=model_factory,
-    )
-
-    allowed_tools: set[str] = set()
-    for agent_def in config.agents:
-        allowed_tools.update(agent_def.tool_ids)
-        if agent_def.skill_ids:
-            allowed_tools.update({"load_skill", "load_skill_resource", "run_skill_script"})
-        if agent_def.memory_mode == "preload":
-            allowed_tools.add("preload_memory")
-        elif agent_def.memory_mode == "load":
-            allowed_tools.add("load_memory")
+    agents = _build_agents(config, tool_registry, secret_provider, model_factory)
+    root_node = _compile_root(config, agents)
+    policies = {}
+    for definition in config.agents:
+        agent = agents[definition.id]
+        if agent.name in policies:
+            raise ValueError("Agent names must be unique within a workspace.")
+        policies[agent.name] = AgentToolPolicy.from_agent(agent, definition.allowed_roles)
 
     plugin = WorkspaceCorePlugin(
         workspace_id=workspace_id,
         guardrails=config.guardrails,
         auto_save_memory=True,
-        allowed_tool_names=allowed_tools if allowed_tools else None,
+        agent_policies=policies,
     )
 
     context_cache = (

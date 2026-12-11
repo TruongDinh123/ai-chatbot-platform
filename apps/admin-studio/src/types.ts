@@ -27,6 +27,7 @@ export interface AgentDef {
   description: string;
   instruction: string;
   toolIds: string[];
+  allowedRoles?: string[];
   skillIds: string[];
   memoryMode: 'none' | 'preload' | 'load';
   afterAgentCallbacks: CallbackRef[];

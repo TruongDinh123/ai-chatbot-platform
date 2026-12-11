@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
+from google.adk.agents import LlmAgent
+from google.adk.tools.skill_toolset import SkillToolset
 from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from google.adk.plugins.base_plugin import BasePlugin
@@ -20,6 +23,30 @@ from adk_core.schemas.workspace import GuardrailConfig
 logger = logging.getLogger("adk_core.plugin")
 
 
+@dataclass(frozen=True)
+class AgentToolPolicy:
+    tools: frozenset[str]
+    roles: frozenset[str]
+    skills: tuple[SkillToolset, ...]
+
+    @classmethod
+    def from_agent(cls, agent: LlmAgent, roles: list[str]) -> AgentToolPolicy:
+        names = {tool.name for tool in agent.tools if isinstance(tool, BaseTool)}
+        if agent.sub_agents:
+            names.add("transfer_to_agent")
+        return cls(frozenset(names), frozenset(roles), tuple(
+            tool for tool in agent.tools if isinstance(tool, SkillToolset)
+        ))
+
+    async def permits_tool(self, name: str, context: ToolContext) -> bool:
+        if name in self.tools:
+            return True
+        for skill in self.skills:
+            if any(tool.name == name for tool in await skill.get_tools(context)):
+                return True
+        return False
+
+
 class WorkspaceCorePlugin(BasePlugin):
     """Centralized Runner-level plugin replacing scattered per-agent callbacks."""
 
@@ -29,13 +56,13 @@ class WorkspaceCorePlugin(BasePlugin):
         guardrails: GuardrailConfig,
         *,
         auto_save_memory: bool = True,
-        allowed_tool_names: set[str] | None = None,
+        agent_policies: dict[str, AgentToolPolicy] | None = None,
     ) -> None:
         super().__init__(name=f"workspace_core_{workspace_id}")
         self.workspace_id = workspace_id
         self.guardrails = guardrails
         self.auto_save_memory = auto_save_memory
-        self.allowed_tool_names = allowed_tool_names
+        self.agent_policies = dict(agent_policies or {})
 
     async def before_model_callback(
         self,
@@ -101,26 +128,30 @@ class WorkspaceCorePlugin(BasePlugin):
         tool_args: dict[str, Any],
         tool_context: ToolContext,
     ) -> dict[str, Any] | None:
-        """Enforce workspace allowlist and log structured tool invocation."""
+        """Deny unknown callers, unassigned tools, and roles outside the policy."""
+        agent = getattr(tool_context, "agent_name", None)
+        roles: list[str] = []
+        reason = None
         try:
-            if self.allowed_tool_names is not None and tool.name not in self.allowed_tool_names:
-                return {
-                    "status": "denied",
-                    "message": f'Tool "{tool.name}" is not allowlisted for workspace "{self.workspace_id}".',
-                }
-            logger.info(
-                json.dumps(
-                    {
-                        "event": "before_tool_call",
-                        "workspace_id": self.workspace_id,
-                        "tool": tool.name,
-                        "session_id": tool_context.session.id,
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                    }
-                )
-            )
-        except Exception as exc:  # pragma: no cover
-            logger.exception("WorkspaceCorePlugin.before_tool_callback failed: %s", exc)
+            raw_roles = tool_context.state.get("user:roles", [])
+            if isinstance(raw_roles, list) and all(isinstance(r, str) for r in raw_roles):
+                roles = raw_roles
+            policy = self.agent_policies.get(agent)
+            if policy is None:
+                reason = "unknown_agent"
+            elif policy.roles and policy.roles.isdisjoint(roles):
+                reason = "role_not_allowed"
+            elif not await policy.permits_tool(tool.name, tool_context):
+                reason = "tool_not_allowed"
+        except Exception:
+            reason = "policy_unavailable"
+        audit = dict(workspace_id=self.workspace_id, agent_name=agent, tool_name=tool.name,
+                     user_roles=roles, session_id=getattr(getattr(tool_context, "session", None), "id", None),
+                     timestamp=datetime.now(timezone.utc).isoformat())
+        if reason:
+            logger.warning(json.dumps(dict(audit, event="tool_denied", reason=reason)))
+            return {"status": "denied", "reason": reason, "tool_name": tool.name}
+        logger.info(json.dumps(dict(audit, event="before_tool_call")))
         return None
 
     async def after_run_callback(self, *, invocation_context: Any) -> None:
