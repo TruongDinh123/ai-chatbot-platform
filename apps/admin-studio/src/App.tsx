@@ -11,7 +11,10 @@ import type {
 
 type TabKey = 'params' | 'guardrails' | 'skills' | 'agents' | 'mcp' | 'playground';
 
+import { PlaygroundTracePanel, type TraceEntry } from './components/PlaygroundTracePanel';
+
 interface ChatMessage {
+  trace?: TraceEntry[];
   role: 'user' | 'bot' | 'warn';
   text: string;
 }
@@ -213,6 +216,7 @@ export function App() {
         body: JSON.stringify({
           sessionId,
           message: userText,
+          includeTrace: true,
           useDraft: useDraftInChat,
         }),
       });
@@ -241,29 +245,21 @@ export function App() {
             reason?: string;
             message?: string;
           };
-          if (ev.type === 'chunk' && ev.text) {
-            setMessages((prev) => {
-              const next = [...prev];
-              const last = next[next.length - 1];
-              if (last && last.role === 'bot') {
-                next[next.length - 1] = {
-                  role: 'bot',
-                  text: last.text ? `${last.text}\n${ev.text}` : ev.text!,
-                };
+          if (['meta', 'done'].includes(ev.type)) continue;
+          setMessages(prev => {
+            const last = prev[prev.length - 1];
+            if (!last || last.role === 'user') return prev;
+            const updated = { ...last };
+            if (ev.type === 'chunk') updated.text += ev.text ?? '';
+            else if (['node_start', 'agent_transfer', 'tool_call', 'tool_result', 'guardrail', 'error'].includes(ev.type)) {
+              updated.trace = [...(updated.trace ?? []), ev];
+              if (ev.type === 'guardrail' || ev.type === 'error') {
+                updated.role = 'warn';
+                updated.text += ev.reason ?? ev.message ?? '';
               }
-              return next;
-            });
-          } else if (ev.type === 'guardrail') {
-            setMessages((prev) => [
-              ...prev.slice(0, -1),
-              { role: 'warn', text: `[Guardrail chặn] ${ev.reason ?? ''}` },
-            ]);
-          } else if (ev.type === 'error') {
-            setMessages((prev) => [
-              ...prev.slice(0, -1),
-              { role: 'warn', text: `[Lỗi Runtime] ${ev.message ?? ''}` },
-            ]);
-          }
+            }
+            return [...prev.slice(0, -1), updated];
+          });
         }
       }
     } catch (err) {
@@ -1016,6 +1012,7 @@ export function App() {
                             : undefined
                         }
                       >
+                        {msg.trace?.length ? <PlaygroundTracePanel entries={msg.trace} /> : null}
                         {msg.text || '...'}
                       </div>
                     ))}

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import logging
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from typing import Any, AsyncGenerator
 
+from google.adk.agents.run_config import RunConfig, StreamingMode
 from google.adk.apps import App
 from google.adk.memory import BaseMemoryService
 from google.adk.runners import Runner
@@ -23,6 +25,29 @@ from adk_core.services.secrets import EnvSecretProvider, SecretProvider
 from adk_core.storage.workspace_store import WorkspaceStore
 
 logger = logging.getLogger(__name__)
+
+
+_CREDENTIAL = re.compile(r"\b(?:Bearer\s+[^\s,;]+|AIza[\w-]+|sk-[\w-]+)", re.I)
+
+
+def safe_text(value: str, config: WorkspaceConfig) -> str:
+    return apply_output_guardrail(_CREDENTIAL.sub("[REDACTED]", value), config.guardrails)
+
+
+def clean_trace(value: Any, config: WorkspaceConfig) -> Any:
+    if isinstance(value, dict):
+        return {
+            safe_text(key, config): (
+                "[REDACTED]" if any(word in key.lower().replace("_", "").replace("-", "")
+                                    for word in ("authorization", "apikey", "token", "secret", "password"))
+                else clean_trace(item, config)
+            ) for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [clean_trace(item, config) for item in value]
+    if isinstance(value, str):
+        return safe_text(value, config)
+    return value
 
 
 @dataclass(slots=True)
@@ -143,7 +168,7 @@ class WorkspaceRuntimeManager:
         if not guard.allowed:
             yield {
                 "type": "guardrail",
-                "reason": guard.reason or config.guardrails.fallback_message,
+                "reason": safe_text(guard.reason or config.guardrails.fallback_message, config),
             }
             yield {"type": "done"}
             return
@@ -170,27 +195,60 @@ class WorkspaceRuntimeManager:
             parts=[types.Part.from_text(text=message)],
         )
 
+        last_node = None
+        partials: dict[tuple, str] = {}
+        released: dict[tuple, int] = {}
         try:
             async for event in entry.runner.run_async(
                 user_id=user_id,
                 session_id=session_id,
                 new_message=user_content,
+                run_config=RunConfig(streaming_mode=StreamingMode.SSE),
                 state_delta={"user:roles": roles if roles is not None else ["user"]},
             ):
-                content = getattr(event, "content", None)
-                if not content or not getattr(content, "parts", None):
+                node = event.node_info.path or event.author
+                identity = (node, event.node_info.run_id, event.author)
+                if identity != last_node:
+                    yield {"type": "node_start", "nodeId": node, "author": event.author}
+                    last_node = identity
+                if event.error_code:
+                    yield {"type": "error", "message": "Workspace model request failed."}
+                    break
+                if event.actions.transfer_to_agent:
+                    yield {"type": "agent_transfer", "author": event.author, "targetAgent": event.actions.transfer_to_agent}
+                parts = (event.content.parts or []) if event.content else []
+                raw = "".join(part.text for part in parts if part.text and not part.thought)
+                if event.partial and raw:
+                    total = partials.get(identity, "") + raw
+                    partials[identity] = total
+                    # Whitespace closes an email/token, but not a phone number or
+                    # a pending Bearer credential. Hold those until a safe boundary.
+                    end = released.get(identity, 0)
+                    boundary = end
+                    for match in re.finditer(r"\s+", total[end:]):
+                        pos = end + match.end()
+                        prefix = total[:pos].rstrip()
+                        if prefix and not (prefix[-1].isdigit() or prefix.lower().endswith("bearer")):
+                            boundary = pos
+                    if boundary > end:
+                        yield {"type": "chunk", "author": event.author, "text": safe_text(total[end:boundary], config)}
+                        released[identity] = boundary
+                if event.partial:
                     continue
-                raw_text = "".join(
-                    part.text for part in content.parts if getattr(part, "text", None)
-                ).strip()
-                if not raw_text:
-                    continue
-                safe_text = apply_output_guardrail(raw_text, config.guardrails)
-                yield {
-                    "type": "chunk",
-                    "author": getattr(event, "author", None),
-                    "text": safe_text,
-                }
+                if raw or event.turn_complete:
+                    total = raw or partials.get(identity, "")
+                    end = released.pop(identity, 0)
+                    partials.pop(identity, None)
+                    if total[end:]:
+                        yield {"type": "chunk", "author": event.author, "text": safe_text(total[end:], config)}
+                for part in parts:
+                    if part.function_call:
+                        call = part.function_call
+                        yield {"type": "tool_call", "toolName": call.name, "args": clean_trace(call.args, config)}
+                    elif part.function_response:
+                        result = part.function_response
+                        yield {"type": "tool_result", "toolName": result.name, "result": clean_trace(result.response, config)}
+
         except Exception as exc:
             # Provider/SDK exception text can include request credentials.
             logger.warning("Chat failed for workspace %s (%s)", entry.workspace.id, type(exc).__name__)

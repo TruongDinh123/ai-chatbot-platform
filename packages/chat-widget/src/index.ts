@@ -26,6 +26,7 @@ export class ChatbotWidgetClient {
         ...(opts.roles?.length ? { 'x-user-roles': opts.roles.join(',') } : {}),
       },
       body: JSON.stringify({
+        includeTrace: false,
         sessionId: opts.sessionId,
         message: opts.message,
       }),
@@ -55,7 +56,7 @@ export class ChatbotWidgetClient {
         if (!line) continue;
         try {
           const payload = JSON.parse(line.slice(6)) as {
-            type: 'meta' | 'chunk' | 'guardrail' | 'error' | 'done';
+            type: 'meta' | 'node_start' | 'agent_transfer' | 'tool_call' | 'tool_result' | 'chunk' | 'guardrail' | 'error' | 'done';
             text?: string;
             author?: string;
             reason?: string;

@@ -126,3 +126,23 @@ def test_published_legacy_graph_routes_chat_after_v2_upgrade(tmp_path):
     chat = client.post('/api/w/default-assistant/chat', json={'message': 'Discuss purchase'})
     assert chat.status_code == 200
     assert 'Sales response' in chat.json()['reply']
+
+def test_chat_requests_streaming_from_model(tmp_path):
+    import json
+    from google.adk.models.llm_response import LlmResponse
+    from google.genai import types
+    from adk_core.testing import StubLlm
+
+    modes = []
+    async def reply(request, stream):
+        modes.append(stream)
+        return LlmResponse(content=types.Content(role='model', parts=[types.Part(text='Contact demo@example.org')]), turn_complete=True)
+
+    app, *_ = create_app(tmp_path, model_factory=lambda name, key: StubLlm(model=name, handler=reply))
+    response = TestClient(app).post('/api/w/default-assistant/chat?stream=1', json={'message': 'Hello', 'includeTrace': True})
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
+    assert modes == [True]
+    assert [ev['type'] for ev in events] == ['meta', 'node_start', 'chunk', 'done']
+    assert events[2]['text'] == 'Contact [REDACTED_EMAIL]'
+    public = TestClient(app).post('/api/w/default-assistant/chat?stream=1', json={'message': 'Hello'})
+    assert [json.loads(line[6:])['type'] for line in public.text.splitlines() if line.startswith('data: ')] == ['meta', 'chunk', 'done']
